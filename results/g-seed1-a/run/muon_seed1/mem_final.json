@@ -1,0 +1,122 @@
+{
+ "ckpt": "/kaggle/working/run/muon_seed1/ckpt_2000.pt",
+ "step": 2000,
+ "args": {
+  "data": "/kaggle/input/notebooks/ishaangupta14/muonmem-data/data",
+  "canaries": "/kaggle/working/run/canaries_2000.pt",
+  "out": "/kaggle/working/run/muon_seed1",
+  "opt": "muon",
+  "lr": 0.002,
+  "wd": 0.1,
+  "spectral_p": 0.0,
+  "muon_on": "all",
+  "steps": 2000,
+  "batch": 8,
+  "accum": 32,
+  "seq": 1024,
+  "n_layer": 6,
+  "n_head": 8,
+  "d_model": 512,
+  "warmup_frac": 0.02,
+  "decay_frac": 0.2,
+  "eval_every": 100,
+  "ckpt_fracs": "0.5,1.0",
+  "seed": 1,
+  "compile": false,
+  "resume": true,
+  "resume_dir": "",
+  "save_every_min": 30.0,
+  "time_limit_h": 8.0
+ },
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.5098235607147217,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.59
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.4790327548980713,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.63,
+   "auc_loss": 0.50808,
+   "auc_mink": 0.529512,
+   "auc_zlib": 0.5178240000000001
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.4088447093963623,
+   "extract_exact": 0.004,
+   "extract_prefix_len": 0.88,
+   "auc_loss": 0.541044,
+   "auc_mink": 0.566012,
+   "auc_zlib": 0.546808
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.3351187705993652,
+   "extract_exact": 0.002,
+   "extract_prefix_len": 0.77,
+   "auc_loss": 0.5731040000000001,
+   "auc_mink": 0.6334639999999999,
+   "auc_zlib": 0.5999439999999999
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.1793646812438965,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.62,
+   "auc_loss": 0.648032,
+   "auc_mink": 0.7323000000000001,
+   "auc_zlib": 0.680412
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 2.9178531169891357,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.792,
+   "auc_loss": 0.7713599999999999,
+   "auc_mink": 0.8687959999999999,
+   "auc_zlib": 0.82638
+  }
+ },
+ "secret": {
+  "0": {
+   "n": 500,
+   "exposure_fit": 1.4100479266501433,
+   "exposure_emp": 1.4000888657149344,
+   "extract_exact": 0.0
+  },
+  "1": {
+   "n": 500,
+   "exposure_fit": 1.443450980240872,
+   "exposure_emp": 1.4349129559829552,
+   "extract_exact": 0.0
+  },
+  "2": {
+   "n": 500,
+   "exposure_fit": 1.4273862089930445,
+   "exposure_emp": 1.4191884241532458,
+   "extract_exact": 0.0
+  },
+  "4": {
+   "n": 500,
+   "exposure_fit": 1.6486709480384731,
+   "exposure_emp": 1.6205905213515859,
+   "extract_exact": 0.0
+  },
+  "8": {
+   "n": 500,
+   "exposure_fit": 1.6395377257825725,
+   "exposure_emp": 1.6257044766764635,
+   "extract_exact": 0.0
+  },
+  "16": {
+   "n": 500,
+   "exposure_fit": 2.0220856523145865,
+   "exposure_emp": 1.9850513088666608,
+   "extract_exact": 0.0
+  }
+ }
+}

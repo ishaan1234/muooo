@@ -1,0 +1,17 @@
+CG floor rounds: 18
+P=   1 B=     10  sgd steps=15382 (lr 0.02)   mom steps=15230 (lr 0.01114191384195842, beta 0.5)
+P=   2 B=     20  sgd steps=7742 (lr 0.04)   mom steps=7590 (lr 0.0004263326233067684, beta 0.99)
+P=   4 B=     40  sgd steps=3897 (lr 0.09)   mom steps=3820 (lr 0.0016313131502700882, beta 0.98)
+P=   8 B=     80  sgd steps=2001 (lr 0.17)   mom steps=1904 (lr 0.0019372501718539956, beta 0.99)
+P=  16 B=    160  sgd steps=1038 (lr 0.32)   mom steps=949 (lr 0.007412666795696834, beta 0.98)
+P=  32 B=    320  sgd steps=566 (lr 0.54)   mom steps=473 (lr 0.03545465489070014, beta 0.95)
+P=  64 B=    640  sgd steps=327 (lr 0.90)   mom steps=238 (lr 0.06783159626969198, beta 0.95)
+P= 128 B=   1280  sgd steps=209 (lr 1.33)   mom steps=122 (lr 0.25954986540858277, beta 0.9)
+P= 256 B=   2560  sgd steps=154 (lr 1.51)   mom steps=70 (lr 0.7999999999999998, beta 0.8)
+P=1024 B=  10240  sgd steps=110 (lr 1.95)   mom steps=49 (lr 0.7999999999999998, beta 0.8)
+P=4096 B=  40960  sgd steps=96 (lr 1.95)   mom steps=46 (lr 2.0, beta 0.5)
+Parareal P=  4 W=3846: best rounds=inf  {'picard': (inf, None), 'secant': (inf, None), 'trunc240': (inf, None), 'trunc961': (inf, None)}
+Parareal P=  8 W=1923: best rounds=inf  {'picard': (inf, None), 'secant': (inf, None), 'trunc120': (inf, None), 'trunc480': (inf, None)}
+Parareal P= 16 W=962: best rounds=1924  {'picard': (14430, 15), 'secant': (1924, 2), 'trunc60': (28830, 15), 'trunc240': (52822, 11)}
+Parareal P= 32 W=481: best rounds=962  {'picard': (12506, 26), 'secant': (962, 2), 'trunc30': (41789, 29), 'trunc120': (90741, 21)}
+Parareal P= 64 W=241: best rounds=482  {'picard': (12773, 53), 'secant': (482, 2), 'trunc15': (66055, 55), 'trunc60': (163240, 40)}

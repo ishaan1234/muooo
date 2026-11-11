@@ -1,0 +1,11 @@
+[Wed Nov 11 01:34:08 AM EST 2026] task 6: muon_hf1600 (5000 steps) on c0907a-s5.ufhpc
+[state saved at step 4666]
+[state saved at step 4713]
+[time limit reached at step 4713; rerun with --resume]
+ckpt_2500.pt
+INCOMPLETE
+state.pt
+train.log
+train_log.json
+uploaded (task 6 muon_hf1600)
+NOT FINISHED muon_hf1600: re-submit to resume

@@ -1,0 +1,47 @@
+[{"stream_name":"stdout","time":1.392342779,"data":"input muonmem-data data -\u003e ['/kaggle/input/notebooks/ishaangupta14/muonmem-data/data']\n"}
+,{"stream_name":"stdout","time":1.392409889,"data":"+ pip -q install tiktoken\n"}
+,{"stream_name":"stdout","time":5.65348483,"data":"+ python canaries.py --heldout /kaggle/input/notebooks/ishaangupta14/muonmem-data/data/heldout.bin --n_per_group 500 --total_steps 1700 --out /kaggle/working/run/canaries_1700.pt\n"}
+,{"stream_name":"stdout","time":17.664295424,"data":"6000 canaries, 31000 insertions -\u003e /kaggle/working/run/canaries_1700.pt\n"}
+,{"stream_name":"stdout","time":21.358996173,"data":"+ CUDA_VISIBLE_DEVICES=0 python train.py --data /kaggle/input/notebooks/ishaangupta14/muonmem-data/data --canaries /kaggle/working/run/canaries_1700.pt --out /kaggle/working/run/adamw_lr2e-3_s1700 --resume --time_limit_h 8.0 --opt adamw --lr 2e-3 --steps 1700 --batch 8 --accum 32 --seq 1024 --n_layer 6 --n_head 8 --d_model 512 --eval_every 100 --ckpt_fracs 0.5,1.0 \u003e\u003e /kaggle/working/run/adamw_lr2e-3_s1700/train.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":21.359628534,"data":"+ python canaries.py --heldout /kaggle/input/notebooks/ishaangupta14/muonmem-data/data/heldout.bin --n_per_group 500 --total_steps 1500 --out /kaggle/working/run/canaries_1500.pt\n"}
+,{"stream_name":"stdout","time":24.720202662,"data":"6000 canaries, 31000 insertions -\u003e /kaggle/working/run/canaries_1500.pt\n"}
+,{"stream_name":"stdout","time":25.19318713,"data":"+ CUDA_VISIBLE_DEVICES=1 python train.py --data /kaggle/input/notebooks/ishaangupta14/muonmem-data/data --canaries /kaggle/working/run/canaries_1500.pt --out /kaggle/working/run/adamw_lr2e-3_s1500 --resume --time_limit_h 8.0 --opt adamw --lr 2e-3 --steps 1500 --batch 8 --accum 32 --seq 1024 --n_layer 6 --n_head 8 --d_model 512 --eval_every 100 --ckpt_fracs 0.5,1.0 \u003e\u003e /kaggle/working/run/adamw_lr2e-3_s1500/train.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":15062.36378449,"data":"+ CUDA_VISIBLE_DEVICES=0 python eval_mem.py --ckpt /kaggle/working/run/adamw_lr2e-3_s1700/ckpt_1700.pt --canaries /kaggle/working/run/canaries_1700.pt --out /kaggle/working/run/adamw_lr2e-3_s1700/mem_final.json --per_canary /kaggle/working/run/adamw_lr2e-3_s1700/per_canary.npz \u003e /kaggle/working/run/adamw_lr2e-3_s1700/eval.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":15062.364462613,"data":"+ CUDA_VISIBLE_DEVICES=1 python eval_mem.py --ckpt /kaggle/working/run/adamw_lr2e-3_s1500/ckpt_1500.pt --canaries /kaggle/working/run/canaries_1500.pt --out /kaggle/working/run/adamw_lr2e-3_s1500/mem_final.json --per_canary /kaggle/working/run/adamw_lr2e-3_s1500/per_canary.npz \u003e /kaggle/working/run/adamw_lr2e-3_s1500/eval.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":17778.009906795,"data":"+ tail -n 4 /kaggle/working/run/adamw_lr2e-3_s1700/train.log; ls /kaggle/working/run/adamw_lr2e-3_s1700\n"}
+,{"stream_name":"stdout","time":17778.016262701,"data":"{\"step\": 1600, \"train_loss\": 3.6969151496887207, \"val_loss\": 3.615018904209137, \"lr\": 0.0005941176470588235, \"tokens\": 419430400, \"elapsed\": 14264.761184692383}\n"}
+,{"stream_name":"stdout","time":17778.016287472,"data":"[state saved at step 1625]\n"}
+,{"stream_name":"stdout","time":17778.016293455,"data":"{\"step\": 1700, \"train_loss\": 3.7513957023620605, \"val_loss\": 3.5774123668670654, \"lr\": 5.882352941176471e-06, \"tokens\": 445644800, \"elapsed\": 15027.238827466965}\n"}
+,{"stream_name":"stdout","time":17778.016298907,"data":"[state saved at step 1700]\n"}
+,{"stream_name":"stdout","time":17778.034998269,"data":"ckpt_1700.pt\n"}
+,{"stream_name":"stdout","time":17778.035020308,"data":"ckpt_850.pt\n"}
+,{"stream_name":"stdout","time":17778.035028746,"data":"DONE\n"}
+,{"stream_name":"stdout","time":17778.03503198,"data":"eval.log\n"}
+,{"stream_name":"stdout","time":17778.035035041,"data":"mem_final.json\n"}
+,{"stream_name":"stdout","time":17778.035047825,"data":"per_canary.npz\n"}
+,{"stream_name":"stdout","time":17778.035050273,"data":"state.pt\n"}
+,{"stream_name":"stdout","time":17778.035052662,"data":"train.log\n"}
+,{"stream_name":"stdout","time":17778.035054947,"data":"train_log.json\n"}
+,{"stream_name":"stdout","time":17778.036140826,"data":"+ rm -f /kaggle/working/run/adamw_lr2e-3_s1700/state.pt\n"}
+,{"stream_name":"stdout","time":17778.07827737,"data":"+ tail -n 4 /kaggle/working/run/adamw_lr2e-3_s1500/train.log; ls /kaggle/working/run/adamw_lr2e-3_s1500\n"}
+,{"stream_name":"stdout","time":17778.080215741,"data":"[state saved at step 1347]\n"}
+,{"stream_name":"stdout","time":17778.080229831,"data":"{\"step\": 1400, \"train_loss\": 3.723414182662964, \"val_loss\": 3.667314350605011, \"lr\": 0.0006733333333333334, \"tokens\": 367001600, \"elapsed\": 13060.826182126999}\n"}
+,{"stream_name":"stdout","time":17778.080234729,"data":"{\"step\": 1500, \"train_loss\": 3.543832778930664, \"val_loss\": 3.620961844921112, \"lr\": 6.6666666666666675e-06, \"tokens\": 393216000, \"elapsed\": 13858.060087442398}\n"}
+,{"stream_name":"stdout","time":17778.080238915,"data":"[state saved at step 1500]\n"}
+,{"stream_name":"stdout","time":17778.081409273,"data":"ckpt_1500.pt\n"}
+,{"stream_name":"stdout","time":17778.081425201,"data":"ckpt_750.pt\n"}
+,{"stream_name":"stdout","time":17778.081429645,"data":"DONE\n"}
+,{"stream_name":"stdout","time":17778.081433469,"data":"eval.log\n"}
+,{"stream_name":"stdout","time":17778.081437153,"data":"mem_final.json\n"}
+,{"stream_name":"stdout","time":17778.081440884,"data":"per_canary.npz\n"}
+,{"stream_name":"stdout","time":17778.081444604,"data":"state.pt\n"}
+,{"stream_name":"stdout","time":17778.081448101,"data":"train.log\n"}
+,{"stream_name":"stdout","time":17778.081451637,"data":"train_log.json\n"}
+,{"stream_name":"stdout","time":17778.08183604,"data":"+ rm -f /kaggle/working/run/adamw_lr2e-3_s1500/state.pt\n"}
+,{"stream_name":"stderr","time":17780.307982912,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":17780.308056816,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":17780.632714276,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":17780.632744406,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":17781.549721134,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":17782.64738345,"data":"[NbConvertApp] Writing 386757 bytes to __results__.html\n"}
+]

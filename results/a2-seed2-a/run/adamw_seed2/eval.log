@@ -1,0 +1,93 @@
+{
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.5650382041931152,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.59
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.5271337032318115,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.586,
+   "auc_loss": 0.512888,
+   "auc_mink": 0.528392,
+   "auc_zlib": 0.5190400000000001
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.469123601913452,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.54,
+   "auc_loss": 0.539772,
+   "auc_mink": 0.556308,
+   "auc_zlib": 0.542344
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.399207830429077,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.57,
+   "auc_loss": 0.56968,
+   "auc_mink": 0.625912,
+   "auc_zlib": 0.593384
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.2682406902313232,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.7,
+   "auc_loss": 0.6334,
+   "auc_mink": 0.7155400000000001,
+   "auc_zlib": 0.6627159999999999
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 3.0297353267669678,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.736,
+   "auc_loss": 0.746592,
+   "auc_mink": 0.85124,
+   "auc_zlib": 0.8025239999999999
+  }
+ },
+ "secret": {
+  "0": {
+   "n": 500,
+   "exposure_fit": 1.4637336795196838,
+   "exposure_emp": 1.4553295976433216,
+   "extract_exact": 0.0
+  },
+  "1": {
+   "n": 500,
+   "exposure_fit": 1.3986055059778781,
+   "exposure_emp": 1.376952994836388,
+   "extract_exact": 0.0
+  },
+  "2": {
+   "n": 500,
+   "exposure_fit": 1.6150155836984832,
+   "exposure_emp": 1.5998910391440302,
+   "extract_exact": 0.0
+  },
+  "4": {
+   "n": 500,
+   "exposure_fit": 1.669379827360881,
+   "exposure_emp": 1.6507654143090398,
+   "extract_exact": 0.0
+  },
+  "8": {
+   "n": 500,
+   "exposure_fit": 1.4507816756117626,
+   "exposure_emp": 1.4483562139855273,
+   "extract_exact": 0.0
+  },
+  "16": {
+   "n": 500,
+   "exposure_fit": 1.795198460132823,
+   "exposure_emp": 1.7701661416495504,
+   "extract_exact": 0.0
+  }
+ }
+}

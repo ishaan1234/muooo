@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pt
+*.bin
+data/
+runs/
+kenv/
+env/

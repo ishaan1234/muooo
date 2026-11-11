@@ -1,0 +1,15 @@
+[Wed Nov 11 01:37:57 AM EST 2026] task 7: adamw_hf162_seed1 (5000 steps) on c0906a-s25.ufhpc
+{"step": 4750, "train_loss": 3.1710000038146973, "val_loss": 3.1146206855773926, "lr": 0.0003765, "tokens": 2490368000, "elapsed": 3889.4170134067535}
+{"step": 5000, "train_loss": 3.0129618644714355, "val_loss": 3.088869094848633, "lr": 1.5e-06, "tokens": 2621440000, "elapsed": 4089.672255754471}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (task 7 adamw_hf162_seed1)
+FINISHED adamw_hf162_seed1

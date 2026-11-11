@@ -1,0 +1,15 @@
+[Wed Nov 11 03:07:54 AM EST 2026] task 8: muon_hf162_seed1 (5000 steps) on c1100a-s25.ufhpc
+{"step": 4750, "train_loss": 3.135179042816162, "val_loss": 3.0833890438079834, "lr": 0.0003765, "tokens": 2490368000, "elapsed": 3913.7766885757446}
+{"step": 5000, "train_loss": 2.969670295715332, "val_loss": 3.059323787689209, "lr": 1.5e-06, "tokens": 2621440000, "elapsed": 4113.454907178879}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (task 8 muon_hf162_seed1)
+FINISHED muon_hf162_seed1

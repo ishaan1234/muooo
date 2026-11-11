@@ -1,0 +1,13 @@
+[Wed Nov 11 12:42:48 PM EST 2026] task 6: muon_hf1600 (5000 steps) on c0900a-s25.ufhpc
+[state saved at step 4996]
+{"step": 5000, "train_loss": 2.5571987628936768, "val_loss": 2.7817094326019287, "lr": 5e-07, "tokens": 2621440000, "elapsed": 42139.49319577217}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json

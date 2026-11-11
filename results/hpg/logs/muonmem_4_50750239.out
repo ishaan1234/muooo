@@ -1,0 +1,15 @@
+[Tue Nov 10 10:52:32 PM EST 2026] task 4: muon_hf840 (5000 steps) on c0909a-s25.ufhpc
+[state saved at step 4986]
+{"step": 5000, "train_loss": 2.618360757827759, "val_loss": 2.8298535346984863, "lr": 7.5e-07, "tokens": 2621440000, "elapsed": 20760.089745521545}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (task 4 muon_hf840)
+FINISHED muon_hf840

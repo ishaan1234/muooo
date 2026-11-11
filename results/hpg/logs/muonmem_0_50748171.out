@@ -1,0 +1,15 @@
+[Tue Nov 10 10:36:18 PM EST 2026] task 0: muon_hf162_s4250 (4250 steps) on c1000a-s15.ufhpc
+{"step": 4000, "train_loss": 3.13222074508667, "val_loss": 3.104468584060669, "lr": 0.0004429411764705882, "tokens": 2097152000, "elapsed": 3321.9609563350677}
+{"step": 4250, "train_loss": 3.0752875804901123, "val_loss": 3.074903964996338, "lr": 1.764705882352941e-06, "tokens": 2228224000, "elapsed": 3535.294665336609}
+[state saved at step 4250]
+ckpt_2125.pt
+ckpt_4250.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (task 0 muon_hf162_s4250)
+FINISHED muon_hf162_s4250

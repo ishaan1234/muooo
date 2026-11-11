@@ -1,0 +1,11 @@
+[Tue Nov 10 11:46:53 PM EST 2026] task 5: adamw_hf1600 (5000 steps) on c0909a-s25.ufhpc
+[state saved at step 4715]
+[state saved at step 4727]
+[time limit reached at step 4727; rerun with --resume]
+ckpt_2500.pt
+INCOMPLETE
+state.pt
+train.log
+train_log.json
+uploaded (task 5 adamw_hf1600)
+NOT FINISHED adamw_hf1600: re-submit to resume

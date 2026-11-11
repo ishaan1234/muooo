@@ -1,0 +1,84 @@
+{
+ "ckpt": "/tmp/claude-0/-home-user/88e4ac7a-d847-588c-9a6f-637574b2d6d4/scratchpad/ck1/run/adamw_lr2e-3/ckpt_2000.pt",
+ "step": 2000,
+ "args": {
+  "data": "/kaggle/input/notebooks/ishaangupta14/muonmem-data/data",
+  "canaries": "/kaggle/working/run/canaries_2000.pt",
+  "out": "/kaggle/working/run/adamw_lr2e-3",
+  "opt": "adamw",
+  "lr": 0.002,
+  "wd": 0.1,
+  "spectral_p": 0.0,
+  "steps": 2000,
+  "batch": 8,
+  "accum": 32,
+  "seq": 1024,
+  "n_layer": 6,
+  "n_head": 8,
+  "d_model": 512,
+  "warmup_frac": 0.02,
+  "decay_frac": 0.2,
+  "eval_every": 100,
+  "ckpt_fracs": "0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0",
+  "seed": 0,
+  "compile": false,
+  "resume": true,
+  "resume_dir": "",
+  "save_every_min": 30.0,
+  "time_limit_h": 8.0
+ },
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.5671474933624268,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.538128137588501,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0,
+   "auc_loss": 0.50755,
+   "auc_mink": 0.527616,
+   "auc_zlib": 0.516408
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.4723193645477295,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0,
+   "auc_loss": 0.5395840000000001,
+   "auc_mink": 0.5614399999999999,
+   "auc_zlib": 0.541508
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.4111084938049316,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0,
+   "auc_loss": 0.56436,
+   "auc_mink": 0.622368,
+   "auc_zlib": 0.5855400000000001
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.276912212371826,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0,
+   "auc_loss": 0.630392,
+   "auc_mink": 0.721572,
+   "auc_zlib": 0.6592800000000001
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 3.041496992111206,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.0,
+   "auc_loss": 0.743892,
+   "auc_mink": 0.8501040000000001,
+   "auc_zlib": 0.799612
+  }
+ },
+ "secret": {}
+}

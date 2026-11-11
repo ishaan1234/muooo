@@ -1,0 +1,15 @@
+[Tue Nov 10 10:52:07 PM EST 2026] task 3: adamw_hf840 (5000 steps) on c0907a-s25.ufhpc
+[state saved at step 4896]
+{"step": 5000, "train_loss": 2.702160358428955, "val_loss": 2.879659652709961, "lr": 7.5e-07, "tokens": 2621440000, "elapsed": 20693.824329853058}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (task 3 adamw_hf840)
+FINISHED adamw_hf840

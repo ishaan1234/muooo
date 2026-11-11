@@ -1,0 +1,138 @@
+{
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.6741998195648193,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.524
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.6185619831085205,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.576,
+   "auc_loss": 0.520348,
+   "auc_mink": 0.550176,
+   "auc_zlib": 0.538992
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.5340189933776855,
+   "extract_exact": 0.004,
+   "extract_prefix_len": 0.758,
+   "auc_loss": 0.557848,
+   "auc_mink": 0.60498,
+   "auc_zlib": 0.57846
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.431037187576294,
+   "extract_exact": 0.002,
+   "extract_prefix_len": 0.644,
+   "auc_loss": 0.60214,
+   "auc_mink": 0.69224,
+   "auc_zlib": 0.6465839999999999
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.2381703853607178,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.676,
+   "auc_loss": 0.6897800000000001,
+   "auc_mink": 0.8307239999999999,
+   "auc_zlib": 0.7588599999999999
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 2.806074619293213,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.926,
+   "auc_loss": 0.84994,
+   "auc_mink": 0.9571040000000001,
+   "auc_zlib": 0.923664
+  },
+  "32": {
+   "n": 500,
+   "suffix_nll": 1.5568915605545044,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 2.93,
+   "auc_loss": 0.9911519999999999,
+   "auc_mink": 0.999104,
+   "auc_zlib": 0.996876
+  },
+  "64": {
+   "n": 500,
+   "suffix_nll": 0.47319746017456055,
+   "extract_exact": 0.17,
+   "extract_prefix_len": 28.194,
+   "auc_loss": 0.999996,
+   "auc_mink": 1.0,
+   "auc_zlib": 0.999992
+  },
+  "128": {
+   "n": 500,
+   "suffix_nll": 0.14659707248210907,
+   "extract_exact": 0.8,
+   "extract_prefix_len": 59.378,
+   "auc_loss": 1.0,
+   "auc_mink": 1.0,
+   "auc_zlib": 1.0
+  }
+ },
+ "secret": {
+  "0": {
+   "n": 500,
+   "exposure_fit": 1.3996977909545334,
+   "exposure_emp": 1.4016517798404076,
+   "extract_exact": 0.0
+  },
+  "1": {
+   "n": 500,
+   "exposure_fit": 1.7268741919768409,
+   "exposure_emp": 1.749717249956136,
+   "extract_exact": 0.0
+  },
+  "2": {
+   "n": 500,
+   "exposure_fit": 1.9932137870371558,
+   "exposure_emp": 2.0335054512159068,
+   "extract_exact": 0.0
+  },
+  "4": {
+   "n": 500,
+   "exposure_fit": 2.632277059063214,
+   "exposure_emp": 2.683721197959539,
+   "extract_exact": 0.0
+  },
+  "8": {
+   "n": 500,
+   "exposure_fit": 3.7441217836084677,
+   "exposure_emp": 3.783302062682631,
+   "extract_exact": 0.0
+  },
+  "16": {
+   "n": 500,
+   "exposure_fit": 7.38401892352277,
+   "exposure_emp": 6.814928076152576,
+   "extract_exact": 0.0
+  },
+  "32": {
+   "n": 500,
+   "exposure_fit": 15.474599801027042,
+   "exposure_emp": 9.695149897539443,
+   "extract_exact": 0.046
+  },
+  "64": {
+   "n": 500,
+   "exposure_fit": 23.064109342565004,
+   "exposure_emp": 9.967226258835991,
+   "extract_exact": 0.56
+  },
+  "128": {
+   "n": 500,
+   "exposure_fit": 26.9571582053147,
+   "exposure_emp": 9.967226258835991,
+   "extract_exact": 0.942
+  }
+ }
+}

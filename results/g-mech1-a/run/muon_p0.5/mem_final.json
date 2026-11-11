@@ -1,0 +1,122 @@
+{
+ "ckpt": "/kaggle/working/run/muon_p0.5/ckpt_2000.pt",
+ "step": 2000,
+ "args": {
+  "data": "/kaggle/input/notebooks/ishaangupta14/muonmem-data/data",
+  "canaries": "/kaggle/working/run/canaries_2000.pt",
+  "out": "/kaggle/working/run/muon_p0.5",
+  "opt": "muon",
+  "lr": 0.002,
+  "wd": 0.1,
+  "spectral_p": 0.5,
+  "muon_on": "all",
+  "steps": 2000,
+  "batch": 8,
+  "accum": 32,
+  "seq": 1024,
+  "n_layer": 6,
+  "n_head": 8,
+  "d_model": 512,
+  "warmup_frac": 0.02,
+  "decay_frac": 0.2,
+  "eval_every": 100,
+  "ckpt_fracs": "0.5,1.0",
+  "seed": 0,
+  "compile": false,
+  "resume": true,
+  "resume_dir": "",
+  "save_every_min": 30.0,
+  "time_limit_h": 8.0
+ },
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.5661427974700928,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.556
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.5320494174957275,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.616,
+   "auc_loss": 0.511184,
+   "auc_mink": 0.528206,
+   "auc_zlib": 0.518392
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.4689412117004395,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.696,
+   "auc_loss": 0.541732,
+   "auc_mink": 0.560372,
+   "auc_zlib": 0.542096
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.400733470916748,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.598,
+   "auc_loss": 0.571584,
+   "auc_mink": 0.6228999999999999,
+   "auc_zlib": 0.591736
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.265946388244629,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.656,
+   "auc_loss": 0.637076,
+   "auc_mink": 0.719424,
+   "auc_zlib": 0.662132
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 3.033975124359131,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.734,
+   "auc_loss": 0.7482759999999999,
+   "auc_mink": 0.8516480000000001,
+   "auc_zlib": 0.8017640000000001
+  }
+ },
+ "secret": {
+  "0": {
+   "n": 500,
+   "exposure_fit": 1.423685637108878,
+   "exposure_emp": 1.416168865937145,
+   "extract_exact": 0.0
+  },
+  "1": {
+   "n": 500,
+   "exposure_fit": 1.4282431198040773,
+   "exposure_emp": 1.4150183981409232,
+   "extract_exact": 0.0
+  },
+  "2": {
+   "n": 500,
+   "exposure_fit": 1.520985819411716,
+   "exposure_emp": 1.5021566882712438,
+   "extract_exact": 0.0
+  },
+  "4": {
+   "n": 500,
+   "exposure_fit": 1.6622487094425924,
+   "exposure_emp": 1.629682411033722,
+   "extract_exact": 0.0
+  },
+  "8": {
+   "n": 500,
+   "exposure_fit": 1.5567790346107235,
+   "exposure_emp": 1.5408515429195753,
+   "extract_exact": 0.0
+  },
+  "16": {
+   "n": 500,
+   "exposure_fit": 1.8321940271721542,
+   "exposure_emp": 1.801957146409623,
+   "extract_exact": 0.0
+  }
+ }
+}

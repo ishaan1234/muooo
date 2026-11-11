@@ -1,0 +1,45 @@
+[{"stream_name":"stdout","time":1.7894761259999998,"data":"input muonmem-data data -\u003e ['/kaggle/input/notebooks/ishaangupta1410/muonmem-data/data']\n"}
+,{"stream_name":"stdout","time":1.7895293859999999,"data":"+ pip -q install tiktoken\n"}
+,{"stream_name":"stdout","time":7.380671019,"data":"+ python canaries.py --heldout /kaggle/input/notebooks/ishaangupta1410/muonmem-data/data/heldout.bin --n_per_group 500 --total_steps 2000 --out /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt --freqs 0,1,2,4,8,16,32,64,128\n"}
+,{"stream_name":"stdout","time":24.955187183,"data":"9000 canaries, 255000 insertions -\u003e /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt\n"}
+,{"stream_name":"stdout","time":30.273425486,"data":"+ CUDA_VISIBLE_DEVICES=0 python train.py --data /kaggle/input/notebooks/ishaangupta1410/muonmem-data/data --canaries /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt --out /kaggle/working/run/adamw_hf --resume --time_limit_h 8.0 --opt adamw --batch 8 --accum 32 --seq 1024 --n_layer 6 --n_head 8 --d_model 512 --eval_every 100 --ckpt_fracs 0.5,1.0 --steps 2000 --lr 2e-3 \u003e\u003e /kaggle/working/run/adamw_hf/train.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":30.274060187,"data":"+ CUDA_VISIBLE_DEVICES=1 python train.py --data /kaggle/input/notebooks/ishaangupta1410/muonmem-data/data --canaries /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt --out /kaggle/working/run/muon_hf --resume --time_limit_h 8.0 --opt muon --batch 8 --accum 32 --seq 1024 --n_layer 6 --n_head 8 --d_model 512 --eval_every 100 --ckpt_fracs 0.5,1.0 --steps 2000 --lr 2e-3 \u003e\u003e /kaggle/working/run/muon_hf/train.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":15912.344291052,"data":"+ CUDA_VISIBLE_DEVICES=0 python eval_mem.py --ckpt /kaggle/working/run/adamw_hf/ckpt_2000.pt --canaries /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt --out /kaggle/working/run/adamw_hf/mem_final.json --per_canary /kaggle/working/run/adamw_hf/per_canary.npz \u003e /kaggle/working/run/adamw_hf/eval.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":15912.344937465,"data":"+ CUDA_VISIBLE_DEVICES=1 python eval_mem.py --ckpt /kaggle/working/run/muon_hf/ckpt_2000.pt --canaries /kaggle/working/run/canaries_2000_f0-1-2-4-8-16-32-64-128.pt --out /kaggle/working/run/muon_hf/mem_final.json --per_canary /kaggle/working/run/muon_hf/per_canary.npz \u003e /kaggle/working/run/muon_hf/eval.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":20000.596378326,"data":"+ tail -n 4 /kaggle/working/run/adamw_hf/train.log; ls /kaggle/working/run/adamw_hf\n"}
+,{"stream_name":"stdout","time":20000.598989001,"data":"[state saved at step 1821]\n"}
+,{"stream_name":"stdout","time":20000.599009005,"data":"{\"step\": 1900, \"train_loss\": 3.5627002716064453, \"val_loss\": 3.5929173827171326, \"lr\": 0.000505, \"tokens\": 498073600, \"elapsed\": 15063.957568645477}\n"}
+,{"stream_name":"stdout","time":20000.599015692,"data":"{\"step\": 2000, \"train_loss\": 3.4224162101745605, \"val_loss\": 3.5658726692199707, \"lr\": 5e-06, \"tokens\": 524288000, \"elapsed\": 15867.762838363647}\n"}
+,{"stream_name":"stdout","time":20000.599028634,"data":"[state saved at step 2000]\n"}
+,{"stream_name":"stdout","time":20000.632464621,"data":"ckpt_1000.pt\n"}
+,{"stream_name":"stdout","time":20000.632484587,"data":"ckpt_2000.pt\n"}
+,{"stream_name":"stdout","time":20000.632491002,"data":"DONE\n"}
+,{"stream_name":"stdout","time":20000.632496007,"data":"eval.log\n"}
+,{"stream_name":"stdout","time":20000.632500582,"data":"mem_final.json\n"}
+,{"stream_name":"stdout","time":20000.632504968,"data":"per_canary.npz\n"}
+,{"stream_name":"stdout","time":20000.632509314,"data":"state.pt\n"}
+,{"stream_name":"stdout","time":20000.632519292,"data":"train.log\n"}
+,{"stream_name":"stdout","time":20000.63252998,"data":"train_log.json\n"}
+,{"stream_name":"stdout","time":20000.634182037,"data":"+ rm -f /kaggle/working/run/adamw_hf/state.pt\n"}
+,{"stream_name":"stdout","time":20000.678472219,"data":"+ tail -n 4 /kaggle/working/run/muon_hf/train.log; ls /kaggle/working/run/muon_hf\n"}
+,{"stream_name":"stdout","time":20000.68027998,"data":"{\"step\": 1900, \"train_loss\": 3.5021939277648926, \"val_loss\": 3.5483835339546204, \"lr\": 0.000505, \"tokens\": 498073600, \"elapsed\": 14154.632722139359}\n"}
+,{"stream_name":"stdout","time":20000.680296894,"data":"[state saved at step 1937]\n"}
+,{"stream_name":"stdout","time":20000.680307771,"data":"{\"step\": 2000, \"train_loss\": 3.3860409259796143, \"val_loss\": 3.5262651443481445, \"lr\": 5e-06, \"tokens\": 524288000, \"elapsed\": 14884.26907658577}\n"}
+,{"stream_name":"stdout","time":20000.680311185,"data":"[state saved at step 2000]\n"}
+,{"stream_name":"stdout","time":20000.681583635,"data":"ckpt_1000.pt\n"}
+,{"stream_name":"stdout","time":20000.681595311,"data":"ckpt_2000.pt\n"}
+,{"stream_name":"stdout","time":20000.681598762,"data":"DONE\n"}
+,{"stream_name":"stdout","time":20000.681601959,"data":"eval.log\n"}
+,{"stream_name":"stdout","time":20000.681605232,"data":"mem_final.json\n"}
+,{"stream_name":"stdout","time":20000.681608525,"data":"per_canary.npz\n"}
+,{"stream_name":"stdout","time":20000.681611717,"data":"state.pt\n"}
+,{"stream_name":"stdout","time":20000.681614947,"data":"train.log\n"}
+,{"stream_name":"stdout","time":20000.681618135,"data":"train_log.json\n"}
+,{"stream_name":"stdout","time":20000.681951369,"data":"+ rm -f /kaggle/working/run/muon_hf/state.pt\n"}
+,{"stream_name":"stderr","time":20003.349112091,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":20003.349141343,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":20003.82294173,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":20003.822966273,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":20004.844289477,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":20006.226267385,"data":"[NbConvertApp] Writing 398361 bytes to __results__.html\n"}
+]

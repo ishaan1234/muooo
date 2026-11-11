@@ -1,0 +1,93 @@
+{
+ "natural": {
+  "0": {
+   "n": 500,
+   "suffix_nll": 3.527758836746216,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.534
+  },
+  "1": {
+   "n": 500,
+   "suffix_nll": 3.493142604827881,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.586,
+   "auc_loss": 0.512108,
+   "auc_mink": 0.5279280000000001,
+   "auc_zlib": 0.5184639999999999
+  },
+  "2": {
+   "n": 500,
+   "suffix_nll": 3.4284067153930664,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.61,
+   "auc_loss": 0.5426519999999999,
+   "auc_mink": 0.570316,
+   "auc_zlib": 0.546044
+  },
+  "4": {
+   "n": 500,
+   "suffix_nll": 3.348635196685791,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.598,
+   "auc_loss": 0.577948,
+   "auc_mink": 0.6362880000000001,
+   "auc_zlib": 0.598356
+  },
+  "8": {
+   "n": 500,
+   "suffix_nll": 3.196845293045044,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.662,
+   "auc_loss": 0.651188,
+   "auc_mink": 0.735976,
+   "auc_zlib": 0.6779919999999999
+  },
+  "16": {
+   "n": 500,
+   "suffix_nll": 2.937345027923584,
+   "extract_exact": 0.0,
+   "extract_prefix_len": 0.79,
+   "auc_loss": 0.7718759999999999,
+   "auc_mink": 0.8704080000000001,
+   "auc_zlib": 0.8226840000000001
+  }
+ },
+ "secret": {
+  "0": {
+   "n": 500,
+   "exposure_fit": 1.5707789742209848,
+   "exposure_emp": 1.544634170951289,
+   "extract_exact": 0.0
+  },
+  "1": {
+   "n": 500,
+   "exposure_fit": 1.4070008765484898,
+   "exposure_emp": 1.4025868106823132,
+   "extract_exact": 0.0
+  },
+  "2": {
+   "n": 500,
+   "exposure_fit": 1.5206356347944419,
+   "exposure_emp": 1.5056905974265615,
+   "extract_exact": 0.0
+  },
+  "4": {
+   "n": 500,
+   "exposure_fit": 1.5949053929512917,
+   "exposure_emp": 1.5835507243055362,
+   "extract_exact": 0.0
+  },
+  "8": {
+   "n": 500,
+   "exposure_fit": 1.6803517383165112,
+   "exposure_emp": 1.6732020855420782,
+   "extract_exact": 0.0
+  },
+  "16": {
+   "n": 500,
+   "exposure_fit": 1.8524764867381052,
+   "exposure_emp": 1.8356639221609417,
+   "extract_exact": 0.0
+  }
+ }
+}
