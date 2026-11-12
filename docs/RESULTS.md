@@ -210,13 +210,13 @@ Matched-loss Muon runs are shorter, so their canaries are inserted more densely 
 | Size | Matched loss | Equal steps + density | Density effect on AdamW (short / long) | Density effect on Muon |
 |---|---|---|---|---|
 | 162M | 1.15 [1.10, 1.22] | 1.03 [0.99, 1.07] | 1.12 | 1.13 |
-| 405M | **1.67 [1.57, 1.79]** | **1.17 [1.13, 1.21]** | 1.42 [1.36, 1.50] | — |
-| 840M | **1.50 [1.43, 1.57]** | **1.35 [1.30, 1.40]** | 1.11 [1.08, 1.14] | — |
+| 405M | **1.67 [1.57, 1.79]** | **1.17 [1.13, 1.21]** | 1.42 [1.36, 1.50] | 1.33 [1.27, 1.39] |
+| 840M | **1.50 [1.43, 1.57]** | **1.35 [1.30, 1.40]** | 1.11 [1.08, 1.14] | 1.04 [1.01, 1.06] |
 | 1.6B | **1.48 [1.42, 1.54]** | **1.18 [1.15, 1.21]** | 1.25 [1.22, 1.29] | 0.98 [0.96, 1.01] |
 
-- **At matched loss, Muon leaks more at every size from 405M to 1.6B**, on membership inference (1.48–1.67×) and on verbatim extraction for f = 16–64. At 1.6B, shortening Muon does not change its own memorization (0.98), so the 1.6B matched-loss gap is not a density artefact.
+- **At matched loss, Muon leaks more at every size from 405M to 1.6B**, on membership inference (1.48–1.67×) and on verbatim extraction for f = 16–64. Shortening Muon barely changes its own memorization at 840M (1.04) and 1.6B (0.98), so those matched-loss gaps are not density artefacts. At 405M it raises it by 1.33, so part of the 405M matched-loss ratio (1.67) is density; the equal-density figure (1.17) is the cleaner one there.
 - **At equal steps and equal density, Muon still leaks more on rarely repeated text at every size ≥ 405M** (MIA 1.17–1.35×; f = 16 extraction at 1.6B 1.2% → 8.8%). For heavily repeated passages at 1.6B (f = 64–128) both optimizers saturate and AdamW extracts slightly more (94.2% vs 88.2% at f = 128).
-- **Density matters, mostly for AdamW.** Packing the same insertions into fewer steps raises AdamW's memorization by 1.11–1.42× on MIA; at 1.6B it does not change Muon's. At 162M verbatim extraction is extremely density-sensitive for AdamW (f = 128: 0.6% → 67.8% when shortening 5,000 → 4,250 steps), which is why the 162M matched-loss extraction gap is not an optimizer effect.
+- **Density matters.** Packing the same insertions into fewer steps raises AdamW's memorization by 1.11–1.42× on MIA at every size; it raises Muon's at 405M (1.33×) but hardly at 840M and 1.6B. At 162M verbatim extraction is extremely density-sensitive for AdamW (f = 128: 0.6% → 67.8% when shortening 5,000 → 4,250 steps), which is why the 162M matched-loss extraction gap is not an optimizer effect.
 
 **Longer training (405M, 15,000 steps ≈ 7.9B tokens, close to compute-optimal; val 2.798 / 2.766):**
 

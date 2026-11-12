@@ -71,8 +71,8 @@ for d, c, mk, lab in [(ad, A, "o", "AdamW"), (mu, M, "s", "Muon")]:
 ax.set_xlabel("validation loss (lower is better)"); ax.set_ylabel("membership signal\n(loss gap, seen 4–16×)")
 ax.set_title("405M: every learning rate"); ax.legend(loc="lower left"); ax.set_ylim(0.3, 0.6); ax.set_xlim(2.88, 3.02)
 ax = axs[1]; sizes = ["405M", "840M", "1.6B"]; aw = [(1.42, 1.36, 1.50), (1.11, 1.08, 1.14), (1.25, 1.22, 1.29)]
-ax.errorbar([0, 1, 2], [v[0] for v in aw], yerr=[[v[0] - v[1] for v in aw], [v[2] - v[0] for v in aw]], fmt="o", color=A, ms=5, lw=1.4, capsize=2.5, label="AdamW")
-ax.errorbar([2.18], [0.98], yerr=[[0.02], [0.03]], fmt="s", color=M, ms=5, lw=1.4, capsize=2.5, label="Muon")
+ax.errorbar([-0.18, 0.82, 1.82], [v[0] for v in aw], yerr=[[v[0] - v[1] for v in aw], [v[2] - v[0] for v in aw]], fmt="o", color=A, ms=5, lw=1.4, capsize=2.5, label="AdamW")
+ax.errorbar([0.18, 1.18, 2.18], [1.33, 1.04, 0.98], yerr=[[0.06, 0.03, 0.02], [0.06, 0.02, 0.03]], fmt="s", color=M, ms=5, lw=1.4, capsize=2.5, label="Muon")
 ax.axhline(1, color=MUTE, lw=0.8, ls=(0, (3, 2))); ax.set_xticks(range(3)); ax.set_xticklabels(sizes); ax.set_ylim(0.9, 1.6); ax.set_xlim(-0.4, 2.6)
 ax.set_title("effect of packing repeats closer"); ax.set_ylabel("membership signal,\nshort run ÷ full run"); ax.legend(loc="upper right")
 fig.tight_layout(w_pad=1.0); fig.savefig("figs/controls.pdf"); plt.close(fig)

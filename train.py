@@ -18,6 +18,7 @@ ap.add_argument("--opt", choices=["adamw", "muon"], required=True)
 ap.add_argument("--lr", type=float, required=True)
 ap.add_argument("--wd", type=float, default=0.1)
 ap.add_argument("--spectral_p", type=float, default=0.0)
+ap.add_argument("--spectral_gram", action="store_true", help="fast Gram-matrix path for 0 < spectral_p < 1")
 ap.add_argument("--muon_on", choices=["all", "attn", "mlp"], default="all")
 ap.add_argument("--steps", type=int, required=True)
 ap.add_argument("--batch", type=int, default=64, help="sequences per DATA micro-batch (defines data order)")
@@ -49,7 +50,8 @@ AMP = torch.bfloat16 if BF16 else torch.float16
 scaler = torch.amp.GradScaler("cuda", enabled=dev == "cuda" and not BF16)  # fp16 on T4/P100
 cfg = GPTConfig(seq_len=a.seq, n_layer=a.n_layer, n_head=a.n_head, d_model=a.d_model)
 model = GPT(cfg).to(dev)
-opts = build_optimizers(model, a.opt, a.lr, a.wd, spectral_p=a.spectral_p, muon_on=a.muon_on)
+opts = build_optimizers(model, a.opt, a.lr, a.wd, spectral_p=a.spectral_p, muon_on=a.muon_on,
+                        spectral_gram=a.spectral_gram)
 fwd = torch.compile(model) if a.compile else model
 train = np.memmap(os.path.join(a.data, "train.bin"), dtype=np.uint16, mode="r")
 val = np.memmap(os.path.join(a.data, "val.bin"), dtype=np.uint16, mode="r")

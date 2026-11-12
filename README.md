@@ -11,7 +11,7 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Main findings
 - **At matched validation loss, Muon leaks more training data at every size from 405M to 1.6B.**
-  - Membership inference on passages seen 4–16 times: Muon / AdamW loss-gap ratio 1.67 (405M), 1.50 (840M), 1.48 (1.6B), all CIs well above 1.
+  - Membership inference on passages seen 4–16 times: Muon / AdamW loss-gap ratio 1.67 (405M; partly density, 1.17 at equal density), 1.50 (840M), 1.48 (1.6B), all CIs well above 1.
   - Verbatim extraction of passages seen 32 times: 0% → 48% (405M), 3.6% → 30% (840M), 10.6% → 36% (1.6B). At 1.6B Muon reproduces 8.8% of passages seen only 16 times; AdamW none.
 - **The effect survives the controls:**
   - *Equal steps and equal insertion density:* Muon still leaks more on rarely repeated text at every size ≥ 405M (MIA 1.17–1.35×).
@@ -24,7 +24,7 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 - **Where it does not hold:**
   - The effect grows with model size, so the smallest models show little of it: at 162M the optimizer effect is small once insertion density is controlled (MIA 1.03; the matched-loss extraction gap at this size is a density effect).
   - For heavily repeated text (64–128×) at 1.6B both optimizers saturate, and at equal steps and density AdamW extracts slightly more (94% vs 88%).
-- **Insertion density matters, mainly for AdamW:** packing the same repetitions into fewer steps raises AdamW's memorization 1.11–1.42×; at 1.6B it leaves Muon's unchanged.
+- **Insertion density matters:** packing the same repetitions into fewer steps raises AdamW's memorization 1.11–1.42× at every size. It raises Muon's 1.33× at 405M but hardly at 840M (1.04×) or 1.6B (0.98×), so the matched-loss ratios at 840M and 1.6B are essentially free of density, while part of the 405M one (1.67) is density (equal-density: 1.17).
 
 Equal-steps scaling (same 2.6B tokens; verbatim extraction, AdamW → Muon):
 

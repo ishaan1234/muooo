@@ -32,9 +32,10 @@ def newton_schulz(G, steps=5):
 
 class Muon(torch.optim.Optimizer):
     def __init__(self, params, lr=1e-3, weight_decay=0.1, momentum=0.95, nesterov=True,
-                 ns_steps=5, spectral_p=0.0):
+                 ns_steps=5, spectral_p=0.0, spectral_gram=False):
         super().__init__(params, dict(lr=lr, weight_decay=weight_decay, momentum=momentum,
-                                      nesterov=nesterov, ns_steps=ns_steps, spectral_p=spectral_p))
+                                      nesterov=nesterov, ns_steps=ns_steps, spectral_p=spectral_p,
+                                      spectral_gram=spectral_gram))
 
     @torch.no_grad()
     def step(self):
@@ -51,9 +52,22 @@ class Muon(torch.optim.Optimizer):
                 sp = g["spectral_p"]
                 if sp == 0.0:
                     u = newton_schulz(d, g["ns_steps"])
+                elif g.get("spectral_gram"):
+                    # U S^p V^T = (M M^T)^((p-1)/2) M via a float64 eigendecomposition of the small Gram
+                    # matrix: same result as the SVD path, much faster for large matrices.
+                    Md = d.double()
+                    tr = Md.size(0) > Md.size(1)
+                    if tr:
+                        Md = Md.mT
+                    lam, Q = torch.linalg.eigh(Md @ Md.mT)
+                    lam = lam.clamp_min(lam.max() * 1e-14)
+                    u = (Q * lam.pow((sp - 1) / 2)) @ (Q.mT @ Md)
+                    if tr:
+                        u = u.mT
                 else:
                     U, S, Vh = torch.linalg.svd(d.float(), full_matrices=False)
                     u = (U * S.pow(sp)) @ Vh
+                if sp != 0.0:
                     # rescale to the RMS an orthogonal matrix of this shape would have
                     u = u * (min(d.shape) ** 0.5 / (u.norm() + 1e-12))
                     u = u.to(p.dtype)
@@ -66,7 +80,8 @@ class Muon(torch.optim.Optimizer):
 MUON_ON = {"all": ("qkv", "proj", "fc", "fc2"), "attn": ("qkv", "proj"), "mlp": ("fc", "fc2")}
 
 
-def build_optimizers(model, opt, lr, wd, betas=(0.9, 0.95), spectral_p=0.0, xla=False, muon_on="all"):
+def build_optimizers(model, opt, lr, wd, betas=(0.9, 0.95), spectral_p=0.0, xla=False, muon_on="all",
+                     spectral_gram=False):
     """muon_on restricts which hidden matrices Muon updates (the rest go to AdamW) for ablations."""
     hidden, other_decay, other_nodecay = [], [], []
     for n, p in model.named_parameters():
@@ -85,6 +100,6 @@ def build_optimizers(model, opt, lr, wd, betas=(0.9, 0.95), spectral_p=0.0, xla=
         adam_groups.insert(0, dict(params=hidden, weight_decay=wd))
         return [AdamWcls(adam_groups, lr=lr, betas=betas, eps=1e-8)]
     if opt == "muon":
-        return [Muon(hidden, lr=lr, weight_decay=wd, spectral_p=spectral_p),
+        return [Muon(hidden, lr=lr, weight_decay=wd, spectral_p=spectral_p, spectral_gram=spectral_gram),
                 AdamWcls(adam_groups, lr=lr, betas=betas, eps=1e-8)]
     raise ValueError(opt)
