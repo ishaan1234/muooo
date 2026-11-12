@@ -22,7 +22,7 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
   - Exact-SVD orthogonalization matches Newton-Schulz.
   - Muon on only attention or only MLP matrices gives a small part of the effect; both together give all of it.
 - **Where it does not hold:**
-  - At 162M the optimizer effect is small once insertion density is controlled (MIA 1.03; the matched-loss extraction gap at this size is a density effect).
+  - The effect grows with model size, so the smallest models show little of it: at 162M the optimizer effect is small once insertion density is controlled (MIA 1.03; the matched-loss extraction gap at this size is a density effect).
   - For heavily repeated text (64–128×) at 1.6B both optimizers saturate, and at equal steps and density AdamW extracts slightly more (94% vs 88%).
 - **Insertion density matters, mainly for AdamW:** packing the same repetitions into fewer steps raises AdamW's memorization 1.11–1.42×; at 1.6B it leaves Muon's unchanged.
 
