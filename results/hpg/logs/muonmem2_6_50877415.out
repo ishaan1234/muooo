@@ -1,0 +1,3 @@
+[Wed Nov 11 02:50:19 PM EST 2026] task 6: muon_hf405_s4000 (4000 steps) on c0900a-s5.ufhpc
+9000 canaries, 255000 insertions -> /blue/gaitor_club/guptaishaan/muonmem/data/canaries_4000_f0-128.pt
+[2026-11-11T14:56:21.544] error: *** JOB 50877415 ON c0900a-s5 CANCELLED AT 2026-11-11T14:56:21 DUE to SIGNAL Terminated ***

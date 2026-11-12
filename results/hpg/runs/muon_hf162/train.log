@@ -1,0 +1,43 @@
+Traceback (most recent call last):
+  File "/blue/gaitor_club/guptaishaan/muonmem/code/train.py", line 52, in <module>
+    train = np.memmap(os.path.join(a.data, "train.bin"), dtype=np.uint16, mode="r")
+  File "/blue/gaitor_club/guptaishaan/muonmem/env/lib/python3.10/site-packages/numpy/_core/memmap.py", line 289, in __new__
+    mm = mmap.mmap(fid.fileno(), bytes, access=acc, offset=start)
+ValueError: cannot mmap an empty file
+[resume requested but no state found: starting fresh]
+{"step": 250, "train_loss": 4.374146461486816, "val_loss": 4.296927452087402, "lr": 0.0015, "tokens": 131072000, "elapsed": 471.2135486602783}
+[state saved at step 323]
+{"step": 500, "train_loss": 3.814741849899292, "val_loss": 3.7301430702209473, "lr": 0.0015, "tokens": 262144000, "elapsed": 917.8176591396332}
+[state saved at step 660]
+{"step": 750, "train_loss": 3.6929678916931152, "val_loss": 3.5636844635009766, "lr": 0.0015, "tokens": 393216000, "elapsed": 1363.5488958358765}
+[state saved at step 999]
+{"step": 1000, "train_loss": 3.4399354457855225, "val_loss": 3.464646339416504, "lr": 0.0015, "tokens": 524288000, "elapsed": 1809.1545090675354}
+{"step": 1250, "train_loss": 3.3141584396362305, "val_loss": 3.404836893081665, "lr": 0.0015, "tokens": 655360000, "elapsed": 2252.448030233383}
+[state saved at step 1338]
+{"step": 1500, "train_loss": 3.397533416748047, "val_loss": 3.362297773361206, "lr": 0.0015, "tokens": 786432000, "elapsed": 2697.3298115730286}
+[state saved at step 1677]
+{"step": 1750, "train_loss": 3.363790988922119, "val_loss": 3.331815719604492, "lr": 0.0015, "tokens": 917504000, "elapsed": 3144.146789073944}
+{"step": 2000, "train_loss": 3.458857536315918, "val_loss": 3.3029513359069824, "lr": 0.0015, "tokens": 1048576000, "elapsed": 3589.055792570114}
+[state saved at step 2015]
+{"step": 2250, "train_loss": 3.316671371459961, "val_loss": 3.282522201538086, "lr": 0.0015, "tokens": 1179648000, "elapsed": 4035.8337364196777}
+[state saved at step 2353]
+{"step": 2500, "train_loss": 3.330214500427246, "val_loss": 3.2672059535980225, "lr": 0.0015, "tokens": 1310720000, "elapsed": 4480.679969072342}
+[state saved at step 2692]
+{"step": 2750, "train_loss": 3.225642681121826, "val_loss": 3.246918201446533, "lr": 0.0015, "tokens": 1441792000, "elapsed": 4927.499155282974}
+{"step": 3000, "train_loss": 3.2910635471343994, "val_loss": 3.231940746307373, "lr": 0.0015, "tokens": 1572864000, "elapsed": 5371.424901723862}
+[state saved at step 3030]
+{"step": 3250, "train_loss": 3.314866542816162, "val_loss": 3.2167418003082275, "lr": 0.0015, "tokens": 1703936000, "elapsed": 5816.900282621384}
+[state saved at step 3368]
+{"step": 3500, "train_loss": 3.181043863296509, "val_loss": 3.211071252822876, "lr": 0.0015, "tokens": 1835008000, "elapsed": 6262.389342546463}
+[state saved at step 3707]
+{"step": 3750, "train_loss": 3.1489529609680176, "val_loss": 3.1982147693634033, "lr": 0.0015, "tokens": 1966080000, "elapsed": 6708.789645433426}
+{"step": 4000, "train_loss": 3.2230663299560547, "val_loss": 3.1899287700653076, "lr": 0.0015, "tokens": 2097152000, "elapsed": 7152.646217823029}
+[state saved at step 4046]
+[resumed from /blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf162/state.pt at step 4046]
+{"step": 4250, "train_loss": 3.1571044921875, "val_loss": 3.151827335357666, "lr": 0.0011265000000000001, "tokens": 2228224000, "elapsed": 7607.472756147385}
+[state saved at step 4381]
+{"step": 4500, "train_loss": 3.2029030323028564, "val_loss": 3.1111857891082764, "lr": 0.0007515, "tokens": 2359296000, "elapsed": 8046.288180589676}
+[state saved at step 4725]
+{"step": 4750, "train_loss": 3.0793232917785645, "val_loss": 3.0776329040527344, "lr": 0.0003765, "tokens": 2490368000, "elapsed": 8484.770449399948}
+{"step": 5000, "train_loss": 3.01303768157959, "val_loss": 3.057435989379883, "lr": 1.5e-06, "tokens": 2621440000, "elapsed": 8904.392862796783}
+[state saved at step 5000]

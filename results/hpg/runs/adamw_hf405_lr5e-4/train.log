@@ -1,0 +1,37 @@
+[resume requested but no state found: starting fresh]
+{"step": 250, "train_loss": 4.996880531311035, "val_loss": 4.915714740753174, "lr": 0.0005, "tokens": 131072000, "elapsed": 515.3253848552704}
+[state saved at step 296]
+{"step": 500, "train_loss": 4.2562665939331055, "val_loss": 4.121969223022461, "lr": 0.0005, "tokens": 262144000, "elapsed": 982.2971341609955}
+[state saved at step 622]
+{"step": 750, "train_loss": 3.927942991256714, "val_loss": 3.768558979034424, "lr": 0.0005, "tokens": 393216000, "elapsed": 1449.087165594101}
+[state saved at step 948]
+{"step": 1000, "train_loss": 3.5627527236938477, "val_loss": 3.5764636993408203, "lr": 0.0005, "tokens": 524288000, "elapsed": 1916.2437331676483}
+{"step": 1250, "train_loss": 3.3857779502868652, "val_loss": 3.4693026542663574, "lr": 0.0005, "tokens": 655360000, "elapsed": 2377.9341123104095}
+[state saved at step 1273]
+{"step": 1500, "train_loss": 3.4466731548309326, "val_loss": 3.395324230194092, "lr": 0.0005, "tokens": 786432000, "elapsed": 2845.18146443367}
+[state saved at step 1599]
+{"step": 1750, "train_loss": 3.381565570831299, "val_loss": 3.3404552936553955, "lr": 0.0005, "tokens": 917504000, "elapsed": 3312.1930391788483}
+[state saved at step 1925]
+{"step": 2000, "train_loss": 3.450878143310547, "val_loss": 3.298820734024048, "lr": 0.0005, "tokens": 1048576000, "elapsed": 3779.1661098003387}
+{"step": 2250, "train_loss": 3.2921829223632812, "val_loss": 3.2582859992980957, "lr": 0.0005, "tokens": 1179648000, "elapsed": 4240.835594415665}
+[state saved at step 2250]
+{"step": 2500, "train_loss": 3.295337438583374, "val_loss": 3.2350387573242188, "lr": 0.0005, "tokens": 1310720000, "elapsed": 4707.701482534409}
+[state saved at step 2575]
+{"step": 2750, "train_loss": 3.1684365272521973, "val_loss": 3.2039794921875, "lr": 0.0005, "tokens": 1441792000, "elapsed": 5176.356850147247}
+[state saved at step 2901]
+{"step": 3000, "train_loss": 3.240598678588867, "val_loss": 3.1881730556488037, "lr": 0.0005, "tokens": 1572864000, "elapsed": 5643.328696489334}
+[state saved at step 3227]
+{"step": 3250, "train_loss": 3.2482399940490723, "val_loss": 3.163686752319336, "lr": 0.0005, "tokens": 1703936000, "elapsed": 6110.406955480576}
+{"step": 3500, "train_loss": 3.1067965030670166, "val_loss": 3.149179458618164, "lr": 0.0005, "tokens": 1835008000, "elapsed": 6571.853082180023}
+[state saved at step 3553]
+{"step": 3750, "train_loss": 3.076237678527832, "val_loss": 3.1361870765686035, "lr": 0.0005, "tokens": 1966080000, "elapsed": 7038.654044389725}
+[state saved at step 3879]
+{"step": 4000, "train_loss": 3.1243643760681152, "val_loss": 3.116558074951172, "lr": 0.0005, "tokens": 2097152000, "elapsed": 7505.382282733917}
+[state saved at step 4205]
+{"step": 4250, "train_loss": 3.075252056121826, "val_loss": 3.0797629356384277, "lr": 0.0003755, "tokens": 2228224000, "elapsed": 7972.557187318802}
+{"step": 4500, "train_loss": 3.1161603927612305, "val_loss": 3.044267177581787, "lr": 0.0002505, "tokens": 2359296000, "elapsed": 8433.897171258926}
+[state saved at step 4531]
+{"step": 4750, "train_loss": 2.9952173233032227, "val_loss": 3.011660575866699, "lr": 0.00012550000000000001, "tokens": 2490368000, "elapsed": 8900.83545589447}
+[state saved at step 4857]
+{"step": 5000, "train_loss": 2.9275736808776855, "val_loss": 2.9894275665283203, "lr": 5e-07, "tokens": 2621440000, "elapsed": 9367.689475536346}
+[state saved at step 5000]

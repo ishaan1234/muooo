@@ -1,0 +1,16 @@
+[Wed Nov 11 02:46:26 PM EST 2026] task 2: adamw_hf405_long (15000 steps) on c0906a-s25.ufhpc
+9000 canaries, 255000 insertions -> /blue/gaitor_club/guptaishaan/muonmem/data/canaries_15000_f0-128.pt
+[state saved at step 14757]
+{"step": 15000, "train_loss": 2.6827192306518555, "val_loss": 2.7979416847229004, "lr": 3.3333333333333335e-07, "tokens": 7864320000, "elapsed": 28302.45559668541}
+[state saved at step 15000]
+ckpt_15000.pt
+ckpt_7500.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 2 adamw_hf405_long)
+FINISHED adamw_hf405_long

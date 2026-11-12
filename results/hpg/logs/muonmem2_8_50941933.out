@@ -1,0 +1,15 @@
+[Wed Nov 11 10:23:48 PM EST 2026] task 8: adamw_hf405_lr2e-3 (5000 steps) on c1004a-s5.ufhpc
+[state saved at step 4784]
+{"step": 5000, "train_loss": 2.9194793701171875, "val_loss": 2.964298963546753, "lr": 2e-06, "tokens": 2621440000, "elapsed": 9516.570327758789}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 8 adamw_hf405_lr2e-3)
+FINISHED adamw_hf405_lr2e-3

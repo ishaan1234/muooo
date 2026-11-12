@@ -1,0 +1,15 @@
+[Wed Nov 11 07:55:32 PM EST 2026] task 6: muon_hf405_s4000 (4000 steps) on c1001a-s15.ufhpc
+{"step": 3750, "train_loss": 2.883975028991699, "val_loss": 2.976893901824951, "lr": 0.00031374999999999996, "tokens": 1966080000, "elapsed": 7293.276538848877}
+{"step": 4000, "train_loss": 2.923588275909424, "val_loss": 2.945373058319092, "lr": 1.25e-06, "tokens": 2097152000, "elapsed": 7772.273847818375}
+[state saved at step 4000]
+ckpt_2000.pt
+ckpt_4000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 6 muon_hf405_s4000)
+FINISHED muon_hf405_s4000

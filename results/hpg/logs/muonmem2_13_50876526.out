@@ -1,0 +1,15 @@
+[Wed Nov 11 11:50:36 PM EST 2026] task 13: adamw_hf162_s4250 (4250 steps) on c0901a-s5.ufhpc
+{"step": 4000, "train_loss": 3.1839985847473145, "val_loss": 3.1477530002593994, "lr": 0.0004429411764705882, "tokens": 2097152000, "elapsed": 3315.730501651764}
+{"step": 4250, "train_loss": 3.123908042907715, "val_loss": 3.114461660385132, "lr": 1.764705882352941e-06, "tokens": 2228224000, "elapsed": 3518.9395427703857}
+[state saved at step 4250]
+ckpt_2125.pt
+ckpt_4250.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 13 adamw_hf162_s4250)
+FINISHED adamw_hf162_s4250

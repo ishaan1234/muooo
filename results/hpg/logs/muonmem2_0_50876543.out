@@ -1,0 +1,16 @@
+[Wed Nov 11 02:45:41 PM EST 2026] task 0: muon_hf1600_s3600 (3600 steps) on c0904a-s15.ufhpc
+9000 canaries, 255000 insertions -> /blue/gaitor_club/guptaishaan/muonmem/data/canaries_3600_f0-128.pt
+[state saved at step 3587]
+{"step": 3600, "train_loss": 2.7195560932159424, "val_loss": 2.847235679626465, "lr": 6.944444444444445e-07, "tokens": 1887436800, "elapsed": 30022.18968153}
+[state saved at step 3600]
+ckpt_1800.pt
+ckpt_3600.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 0 muon_hf1600_s3600)
+FINISHED muon_hf1600_s3600

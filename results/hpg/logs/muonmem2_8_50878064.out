@@ -1,0 +1,2 @@
+[Wed Nov 11 02:56:27 PM EST 2026] task 8: adamw_hf405_lr2e-3 (5000 steps) on c0904a-s15.ufhpc
+[2026-11-11T14:57:27.801] error: *** JOB 50878064 ON c0904a-s15 CANCELLED AT 2026-11-11T14:57:27 DUE to SIGNAL Terminated ***

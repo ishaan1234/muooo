@@ -1,0 +1,15 @@
+[Wed Nov 11 02:50:14 PM EST 2026] task 5: adamw_hf840_s3900 (3900 steps) on c1007a-s25.ufhpc
+[state saved at step 3862]
+{"step": 3900, "train_loss": 3.007375717163086, "val_loss": 2.9510223865509033, "lr": 9.615384615384615e-07, "tokens": 2044723200, "elapsed": 16083.66009068489}
+[state saved at step 3900]
+ckpt_1950.pt
+ckpt_3900.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 5 adamw_hf840_s3900)
+FINISHED adamw_hf840_s3900

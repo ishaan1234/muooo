@@ -1,0 +1,15 @@
+[Wed Nov 11 02:46:15 PM EST 2026] task 1: adamw_hf1600_s3600 (3600 steps) on c0904a-s25.ufhpc
+[state saved at step 3559]
+{"step": 3600, "train_loss": 2.833921432495117, "val_loss": 2.9391002655029297, "lr": 6.944444444444445e-07, "tokens": 1887436800, "elapsed": 29802.781928777695}
+[state saved at step 3600]
+ckpt_1800.pt
+ckpt_3600.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 1 adamw_hf1600_s3600)
+FINISHED adamw_hf1600_s3600

@@ -8,11 +8,23 @@ Controlled pretraining experiments comparing the **Muon** optimizer with **AdamW
 Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Main findings
-- **Muon leaks far more verbatim training text.** On the same data, Muon-trained models reproduce many more inserted passages word for word.
-  - **Model sizes:** the gap holds at every size tested (70M, 103M, 162M, 405M, 840M, 1.6B), with two seeds at 70M and 162M.
-  - **Matched validation loss:** the gap survives at 70M, 103M and 162M.
-  - **Asymmetry:** almost every extracted passage is extracted by Muon only. At 162M with 128 insertions it is 256 passages extracted by Muon only vs 0 by AdamW only.
-- **The threshold moves to fewer repetitions as models grow.** Verbatim extraction, AdamW → Muon, same 2.6B tokens, equal steps:
+- **At matched validation loss, Muon leaks more training data at every size from 405M to 1.6B.**
+  - Membership inference on passages seen 4–16 times: Muon / AdamW loss-gap ratio 1.67 (405M), 1.50 (840M), 1.48 (1.6B), all CIs well above 1.
+  - Verbatim extraction of passages seen 32 times: 0% → 48% (405M), 3.6% → 30% (840M), 10.6% → 36% (1.6B). At 1.6B Muon reproduces 8.8% of passages seen only 16 times; AdamW none.
+- **The effect survives the controls:**
+  - *Equal steps and equal insertion density:* Muon still leaks more on rarely repeated text at every size ≥ 405M (MIA 1.17–1.35×).
+  - *Learning rate (405M):* across AdamW 5e-4–3e-3 and Muon 5e-4–2e-3, every Muon run memorizes more than every AdamW run. 1e-3 is AdamW's loss-optimal rate.
+  - *Longer training (405M, 7.9B tokens):* the gap persists (f = 128 verbatim 9% → 43%; MIA 1.13–1.20×).
+- **Mechanism (70M):** the effect comes from orthogonalized (spectrally flat) updates.
+  - Dose-response: update ∝ U S^p Vᵀ; leakage rises steeply as p → 0 (S^0.5 ≈ AdamW, S^0 = Muon).
+  - Exact-SVD orthogonalization matches Newton-Schulz.
+  - Muon on only attention or only MLP matrices gives a small part of the effect; both together give all of it.
+- **Where it does not hold:**
+  - At 162M the optimizer effect is small once insertion density is controlled (MIA 1.03; an earlier matched-loss extraction gap there was a density artefact).
+  - For heavily repeated text (64–128×) at 1.6B both optimizers saturate, and at equal steps and density AdamW extracts slightly more (94% vs 88%).
+- **Insertion density matters, mainly for AdamW:** packing the same repetitions into fewer steps raises AdamW's memorization 1.11–1.42×; at 1.6B it leaves Muon's unchanged.
+
+Equal-steps scaling (same 2.6B tokens; verbatim extraction, AdamW → Muon):
 
 | Model | Seen 16× | 32× | 64× | 128× |
 |---|---|---|---|---|
@@ -21,18 +33,7 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 | 840M | 0% → 3.4% | 3.6% → 36.8% | 32.2% → 77.2% | 75.2% → 92.6% |
 | 1.6B | 0% → 10.6% | 10.6% → 48.6% | 43.6% → 81.4% | 81.2% → 94.8% |
 
-- **Membership inference on rarely seen passages (inserted 4–16×)** gives a Muon / AdamW loss-gap ratio that grows with size: 1.02 (162M), 1.26 (405M), 1.44 (840M), 1.50 (1.6B). At 1.6B it is significant even for passages seen twice.
-- **Mechanism:** the effect comes from orthogonalized (spectrally flat) updates.
-  - **Dose-response:** update ∝ U S^p Vᵀ, and leakage rises steeply as p → 0 (S^0.5 ≈ AdamW, S^0 = Muon).
-  - **Exact vs approximate:** exact-SVD orthogonalization matches Newton-Schulz.
-  - **Where it acts:** applying Muon to only the attention or only the MLP matrices gives a small part of the effect; both together give all of it.
-- **Caveats:**
-  - The scaling runs compare at equal steps (Muon ends at 0.03–0.07 lower loss).
-  - The larger models are under-trained (all sizes use 2.6B tokens).
-  - Learning rates were set per size, not tuned per optimizer.
-  - Part of the matched-loss gap comes from denser canary insertion in the shorter runs.
-
-  Details are in `docs/RESULTS.md`.
+Caveats: one seed above 162M; 840M and 1.6B use 2.6B tokens (under-trained); the learning-rate sweep is at 405M only. Details and all tables: `docs/RESULTS.md`.
 
 ## Repository layout
 | Path | Contents |
@@ -45,8 +46,8 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 | `prepare_data.py` | Tokenizes FineWeb-Edu (sample-10BT) into uint16 `train/val/heldout.bin`. |
 | `kaggle_driver.py` | Chains resumable Kaggle sessions (2× T4 pairs; TPU v5e-8). |
 | `modal_app.py` | Modal H100 launcher (162M runs in `docs/EXPERIMENT_REPORT_124M.md`). |
-| `hpg_run.sh`, `hpg_scale.sbatch`, `push_results.sh` | SLURM (B200) scripts used for the 162M–1.6B runs; results auto-upload to Kaggle. |
-| `results/` | All run outputs: `train_log.json`, `mem_final.json`, `per_canary.npz`, logs. `results/hpg/` holds the 162M–1.6B runs. |
+| `hpg_run.sh`, `hpg_scale.sbatch`, `hpg_round2.sbatch`, `push_results.sh` | SLURM (B200) scripts used for the 162M–1.6B runs; results auto-upload to Kaggle. |
+| `results/` | All run outputs: `train_log.json`, `mem_final.json`, `per_canary.npz`, logs. `results/hpg/` holds the 162M–1.6B runs, including round 2. |
 | `logs/` | Launcher and driver logs. |
 | `docs/` | `RESULTS.md` (all tables), `PROPOSAL.md`, `EXPERIMENT_REPORT_124M.md` (Modal 162M runs). |
 | `parareal/` | An earlier, negative investigation of parallel-in-time (Parareal) training on a noisy quadratic model (`parareal/FINDINGS.md`). |

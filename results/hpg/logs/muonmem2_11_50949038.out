@@ -1,0 +1,15 @@
+[Wed Nov 11 11:15:09 PM EST 2026] task 11: muon_hf405_lr2e-3 (5000 steps) on c0903a-s25.ufhpc
+[state saved at step 4755]
+{"step": 5000, "train_loss": 2.829883575439453, "val_loss": 2.8953113555908203, "lr": 2e-06, "tokens": 2621440000, "elapsed": 9530.994498729706}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r2 task 11 muon_hf405_lr2e-3)
+FINISHED muon_hf405_lr2e-3
