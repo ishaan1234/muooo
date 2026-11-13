@@ -33,6 +33,7 @@ ap.add_argument("--warmup_frac", type=float, default=0.02)
 ap.add_argument("--decay_frac", type=float, default=0.2, help="WSD: linear decay to 0 over last frac")
 ap.add_argument("--eval_every", type=int, default=250)
 ap.add_argument("--ckpt_fracs", type=str, default="0.25,0.5,0.75,1.0")
+ap.add_argument("--ckpt_steps", type=str, default="", help="extra checkpoint steps, comma-separated")
 ap.add_argument("--seed", type=int, default=0)
 ap.add_argument("--compile", action="store_true")
 ap.add_argument("--resume", action="store_true", help="continue from <out>/state.pt (or --resume_dir/state.pt)")
@@ -108,6 +109,7 @@ def lr_mult(s):
 
 
 ckpt_steps = {int(round(float(f) * a.steps)) for f in a.ckpt_fracs.split(",")}
+ckpt_steps |= {int(x) for x in a.ckpt_steps.split(",") if x}
 log = []
 t0 = time.time()
 start_step, prev_elapsed = 0, 0.0

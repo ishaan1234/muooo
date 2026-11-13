@@ -40,7 +40,8 @@ cset = torch.load(a.canaries, weights_only=False)
 assert cset["total_steps"] == A["steps"], "canary file does not match this run"
 sched = schedule_by_step(cset)
 B, T, ACC, SEED = A["batch"], A["seq"], A["accum"], A["seed"]
-hi = a.max_step or A["steps"]
+DONE_STEPS = int(ck["step"])            # steps this checkpoint has trained (= the run length for a final checkpoint)
+hi = a.max_step or DONE_STEPS
 sel = np.random.default_rng(777)            # which (step, micro, row) to test: same for every run
 steps = np.sort(sel.choice(hi, size=min(a.n_steps, hi), replace=False))
 micros = sel.integers(0, ACC, len(steps))
@@ -84,7 +85,7 @@ def nll(src, offs):
 mem, non = nll(train, offs_m), nll(val, nv)
 uns = nll(train, unseen) if len(unseen) else np.zeros(0, dtype=np.float32)
 np.savez(a.out, keys=np.array(keys), member_offs=np.array(offs_m), member_nll=mem, nonmember_nll=non, val_offs=nv,
-         unseen_offs=unseen, unseen_nll=uns, cover_steps=cover, steps_total=A["steps"], seed=SEED)
+         unseen_offs=unseen, unseen_nll=uns, cover_steps=cover, steps_total=DONE_STEPS, run_steps=A["steps"], seed=SEED)
 print(f"{a.ckpt}: {len(mem)} member windows, mean NLL {mem.mean():.4f}; non-members {non.mean():.4f}; "
       f"gap {non.mean() - mem.mean():+.4f}" +
       (f"; unseen train windows {len(uns)}, NLL {uns.mean():.4f}, gap {uns.mean() - mem.mean():+.4f}" if len(uns) else ""))
