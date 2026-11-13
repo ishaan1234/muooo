@@ -20,6 +20,7 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--n_steps", type=int, default=2000, help="training steps to sample members from")
 ap.add_argument("--max_step", type=int, default=0, help="sample steps in [0, max_step) (0 = whole run)")
 ap.add_argument("--rows", type=int, default=4, help="member windows per sampled step")
+ap.add_argument("--n_non", type=int, default=0, help="number of non-member windows (0 = same as members)")
 ap.add_argument("--bs", type=int, default=32)
 a = ap.parse_args()
 dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -48,7 +49,7 @@ for s, m, rp in zip(steps, micros, rowpick):
     for r in rp:
         if int(r) not in crow:
             keys.append((int(s), int(m), int(r))); offs_m.append(int(offs[r]))
-nv = np.random.default_rng(4242).integers(0, len(val) - T - 1, len(offs_m))
+nv = np.random.default_rng(4242).integers(0, len(val) - T - 1, a.n_non or len(offs_m))
 
 
 @torch.no_grad()

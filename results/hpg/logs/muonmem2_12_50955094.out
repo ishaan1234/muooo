@@ -11,3 +11,5 @@ per_canary.npz
 state.pt
 train.log
 train_log.json
+uploaded (r2 task 12 muon_hf405_lr5e-4)
+FINISHED muon_hf405_lr5e-4

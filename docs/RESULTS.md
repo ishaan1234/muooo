@@ -244,6 +244,88 @@ Pooled f = 4–16 MIA ratio: 1.13 [1.08, 1.22]. With insertions spread over 3× 
 - 1e-3 is the loss-optimal AdamW learning rate in this sweep; Muon's best is 2e-3, so the baseline did not favour Muon.
 - **Every Muon run memorizes more than every AdamW run** on the MIA gap (Muon ≥ 0.508, AdamW ≤ 0.432) and on verbatim extraction at f = 32 and f = 128. A higher AdamW learning rate raises its high-repetition extraction (f = 128: 17% → 66%) but never reaches Muon's lowest (81%), and lowers its MIA gap.
 
+## Round 3: ordinary training text, second seeds, AdamW trained longer, mechanism at 405M (UF B200)
+
+### Membership signal on ordinary training text (no canaries)
+Members: ~7,200 windows of 1,024 tokens that the run actually trained on (recomputed from the deterministic batch order; rows that received a canary are excluded). Non-members: the same number of windows from `val.bin`. Gap = mean NLL(non-members) − mean NLL(members). Both runs of a pair are scored on identical windows; CIs are paired bootstrap. Equal steps:
+
+| Size | Gap AdamW → Muon | Ratio [95% CI] | AUC AdamW → Muon |
+|---|---|---|---|
+| 162M | 0.059 → 0.065 | 1.09 [1.07, 1.12] | 0.547 → 0.551 |
+| 162M, seed 1 | 0.056 → 0.062 | 1.10 [1.07, 1.13] | 0.545 → 0.550 |
+| 405M | 0.088 → 0.106 | **1.21 [1.18, 1.24]** | 0.571 → 0.586 |
+| 405M, seed 1 | 0.085 → 0.103 | **1.22 [1.19, 1.26]** | 0.569 → 0.584 |
+| 840M | 0.116 → 0.151 | **1.29 [1.27, 1.33]** | 0.595 → 0.622 |
+| 840M, seed 1 | 0.113 → 0.147 | **1.30 [1.27, 1.34]** | 0.592 → 0.619 |
+| 1.6B | 0.144 → 0.207 | **1.43 [1.40, 1.47]** | 0.617 → 0.662 |
+| 405M, 15,000 steps | 0.099 → 0.110 | 1.11 [1.10, 1.13] | 0.582 → 0.591 |
+| 405M, 4,000 steps (2 seeds) | 0.088 → 0.109; 0.089 → 0.109 | 1.23 [1.20, 1.27] (both) | 0.572 → 0.588 |
+| 840M, 3,900 steps (2 seeds) | 0.104 → 0.142; 0.106 → 0.144 | 1.37 [1.33, 1.43]; 1.35 [1.31, 1.40] | 0.585 → 0.615 |
+| 1.6B, 3,600 steps | 0.135 → 0.196 | 1.45 [1.41, 1.50] | 0.608 → 0.652 |
+
+- The effect is present on ordinary text seen about once, grows monotonically with model size, and is the same to within 0.01 across seeds.
+- It is larger for recently seen text in absolute terms (1.6B, last 20% of training: gap 0.240 → 0.331) and present for the first half of training too (0.089 → 0.131).
+- These are equal-step comparisons, so Muon also has lower validation loss. A matched-loss version needs more windows (round 4).
+
+**All 405M models trained on the same 5,000 steps (identical windows), ordered by validation loss:**
+
+| Run | Val loss | Ordinary-text gap | Ratio vs AdamW 1e-3 | Canary gap f = 4–16 |
+|---|---|---|---|---|
+| AdamW lr 3e-3 | 3.003 | 0.072 | 0.82 [0.79, 0.84] | 0.343 |
+| AdamW lr 5e-4 | 2.989 | 0.086 | 0.98 [0.97, 0.98] | 0.398 |
+| AdamW lr 2e-3 | 2.964 | 0.080 | 0.91 [0.90, 0.93] | 0.398 |
+| AdamW lr 1e-3 | 2.951 | 0.088 | 1.00 | 0.432 |
+| Muon S^0.5 | 2.939 | 0.094 | 1.07 [1.06, 1.09] | 0.438 |
+| Muon lr 5e-4 | 2.939 | 0.104 | 1.19 [1.16, 1.22] | 0.526 |
+| Muon, attention only | 2.930 | 0.091 | 1.04 [1.03, 1.05] | 0.447 |
+| Muon, MLP only | 2.919 | 0.099 | 1.12 [1.11, 1.15] | 0.504 |
+| Muon S^0.25 | 2.915 | 0.100 | 1.15 [1.13, 1.17] | 0.452 |
+| Muon lr 1e-3 | 2.906 | 0.106 | 1.21 [1.18, 1.24] | 0.543 |
+| Muon lr 2e-3 | 2.895 | 0.101 | 1.15 [1.13, 1.18] | 0.508 |
+
+- **Dose-response at 405M:** the ordinary-text gap rises with spectral flattening, 1.07 (S^0.5) → 1.15 (S^0.25) → 1.21 (Muon). Canary gap ratios: 1.01 [0.99, 1.04], 1.04 [1.02, 1.07], 1.26.
+- **Same loss, different leakage:** Muon lr 5e-4 and Muon S^0.5 both end at 2.939; the fully flattened one has a 1.11× larger ordinary-text gap and a 1.20× larger canary gap.
+- **Components:** attention-only 1.04, MLP-only 1.12, both 1.21 on ordinary text (roughly multiplicative here; at 405M the MLP matrices contribute more, unlike at 70M).
+- Verbatim canary extraction (f = 32 / 64 / 128): AdamW 0 / 5.2 / 33.2%; S^0.5 0.8 / 32.8 / 76.0%; S^0.25 1.6 / 16.4 / 60.2%; MLP only 5.4 / 38.6 / 73.0%; attention only 3.2 / 40.4 / 77.4%; Muon 14.0 / 55.2 / 81.4%.
+
+### Second seeds at 405M and 840M (canaries)
+Seed 1 changes initialization and data order; canaries are the same. MIA loss-gap ratio Muon / AdamW, f = 4–16:
+
+| Size | Comparison | Seed 0 | Seed 1 |
+|---|---|---|---|
+| 405M | equal steps (5,000) | 1.26 [1.21, 1.32] | 1.11 [1.07, 1.15] |
+| 405M | equal steps (4,000) | 1.17 [1.13, 1.21] | 1.37 [1.31, 1.45] |
+| 405M | Muon 4,000 vs AdamW 5,000 | 1.67 [1.57, 1.79] | 1.35 [1.29, 1.43] |
+| 840M | equal steps (5,000) | 1.44 [1.39, 1.51] | 1.46 [1.40, 1.53] |
+| 840M | equal steps (3,900) | 1.35 [1.30, 1.40] | 1.26 [1.22, 1.30] |
+| 840M | Muon 3,900 vs AdamW 5,000 | 1.50 [1.43, 1.57] | 1.46 [1.40, 1.53] |
+
+Seed-1 validation losses: 405M AdamW 2.953 / Muon 2.903 (5,000 steps), 2.997 / 2.941 (4,000); 840M 2.880 / 2.820 (5,000), 2.938 / 2.861 (3,900). The seed-1 shortened Muon runs end 0.012 (405M) and 0.019 (840M) below AdamW's 5,000-step loss.
+
+Verbatim extraction, AdamW → Muon, seed 1:
+
+| Size | Comparison | f = 16 | f = 32 | f = 64 | f = 128 |
+|---|---|---|---|---|---|
+| 405M | equal steps (5,000) | 0 → 0 | 0.6 → 14.8% (72/1) | 25.6 → 54.4% (176/32) | 65.8 → 88.6% (135/21) |
+| 405M | equal steps (4,000) | 0 → 0 | 0 → 19.2% (96/0) | 1.8 → 56.4% (274/1) | 15.0 → 88.4% (370/3) |
+| 840M | equal steps (5,000) | 0 → 4.4% (22/0) | 3.0 → 43.6% (205/2) | 23.2 → 76.8% (275/7) | 62.0 → 95.8% (176/7) |
+| 840M | equal steps (3,900) | 0 → 3.4% (17/0) | 12.2 → 43.4% (171/15) | 54.0 → 76.4% (143/31) | 84.4 → 94.2% (72/23) |
+
+- Muon leaks more in all 12 seed × comparison cells (ratios 1.11–1.67) and on extraction in every row.
+- **Run-to-run variation of AdamW's canary memorization is large.** AdamW's canary gap at 405M is 0.432 / 0.465 (5,000 steps, seeds 0 / 1) and 0.615 / 0.458 (4,000 steps); its f = 128 extraction is 33.2 / 65.8% and 69.8 / 15.0%. Muon's is steadier (5,000 steps: 0.543 / 0.516, 81.4 / 88.6%; 4,000 steps: 0.720 / 0.628, 96.4 / 88.4%). The short-vs-full "density effect" on AdamW therefore changes sign across seeds at 405M (1.42 in seed 0, 0.98 in seed 1; 840M: 1.11 and 1.16), so single-run differences between run lengths, including the 162M one (0.6% vs 67.8%), cannot be attributed to density alone. The ordinary-text measure does not show this variation.
+
+### AdamW trained longer to Muon's loss, canaries at equal density
+AdamW is trained for 7,000 steps (405M) or 7,200 steps (840M) with all canary insertions in the last 5,000 steps, and compared with Muon at 5,000 steps (same insertion density and same distance of insertions from the end of training).
+
+| Size | Val loss AdamW / Muon | MIA ratio f = 4–16 | Verbatim f = 16 | f = 32 | f = 64 | f = 128 |
+|---|---|---|---|---|---|---|
+| 405M | 2.900 / 2.906 | 1.02 [0.99, 1.05] | 0 → 0 | 2.0 → 14.0% (67/7) | 30.4 → 55.2% (185/61) | 78.2 → 81.4% (88/72) |
+| 840M | 2.813 / 2.830 | 1.09 [1.06, 1.12] | 0.2 → 3.4% (17/1) | 13.8 → 36.8% (155/40) | 52.6 → 77.2% (173/50) | 87.2 → 92.6% (60/33) |
+
+- In this design the canary MIA gap nearly closes (1.02, 1.09), while verbatim extraction at f = 16–64 remains clearly higher for Muon. Secret exposure also stays higher for Muon (405M f = 32: 24.6 → 29.7 bits; 840M: 26.4 → 32.6).
+- AdamW's own canary gap rises from 0.432 to 0.533 (405M) and 0.580 to 0.766 (840M) relative to its 5,000-step run. Here AdamW's canaries are all inserted into a model that already has 2,000–2,200 steps of training, whereas Muon's are inserted from step 0.
+- So the two ways of matching loss bracket the canary MIA ratio: 1.35–1.67 (405M) and 1.46–1.50 (840M) when Muon is shortened; 1.02 and 1.09 when AdamW is lengthened with late insertions. Ordinary training text does not have this insertion-timing issue; its matched-loss comparison is round 4.
+
 ## Takeaway (6L-512, 70M parameters)
 - **Membership inference.** At equal data and steps, Muon's loss gap on repeated canaries (f = 4–16) is 1.12–1.15× AdamW's. This holds for seeds 0, 1 and 2 and both canary sets (seed 0 of the high-frequency set gave 1.06), for lr 2e-3 and 4e-3, and at every run length. At matched loss it is 1.23× (default set) and 1.37× (high-frequency set).
 - **Extraction.** Once canaries are repeated enough to be learned, Muon leaks far more. At f = 32, secret extraction goes from 3–5% to 32–41%. At f = 64, verbatim passage extraction goes from 9–18% to 54–61%. This holds across two seeds and at matched loss (81% vs 9%). Shortening AdamW's run lowers its extraction at 70M, so the density effect does not explain the gap there (at 162M it raises it; see the 162M density control).
