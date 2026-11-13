@@ -31,34 +31,34 @@
 \maketitle
 
 \begin{abstract}
-\noindent Large language models are increasingly trained with the Muon optimizer instead of AdamW, because Muon reaches the same loss with less compute. We ask a question that has not been measured: does this switch change how much of the training data a model memorizes and can be made to give back? We train pairs of GPT-style models, from 70M to 1.6B parameters, that differ \emph{only} in the optimizer. Both models see exactly the same batches, into which we plant test passages and random secret codes a controlled number of times. We then attack both models in the same way.
-Muon-trained models leak more. When the two models are compared at the same validation loss, the membership-inference signal for passages seen 4--16 times is about 1.5\x{} larger under Muon at 840M and 1.6B parameters, and a 1.6B Muon model reproduces word for word 8.8\% of passages it saw only 16 times, where the AdamW model reproduces none. The gap survives a learning-rate sweep, three times longer training, and a control for how densely the repetitions are packed. It is small at 162M parameters and it disappears for text repeated so often that both models memorize almost all of it. Ablations at 70M parameters point to the cause: the more Muon flattens the spectrum of the weight update, the more the model leaks. We also show that repetition density, how closely the repetitions of a passage are spaced in training, is a strong confound: comparing a shortened run against a full run changes it, and this alone can create or hide a large memorization gap.
+\noindent Large language models are increasingly trained with the Muon optimizer instead of AdamW, because Muon reaches the same loss with less compute. We ask whether this switch changes how much of the training data a model memorizes. We train pairs of GPT-style models, from 70M to 1.6B parameters, that differ only in the optimizer and see byte-identical batches. We measure memorization in two ways: a membership test on the ordinary text each model was trained on, and planted passages and secret codes inserted a controlled number of times.
+Muon-trained models leak more. On ordinary training text, the membership signal (how much lower a model's loss is on text it has seen) is 1.08\x{}, 1.21\x{}, 1.29\x{} and 1.43\x{} larger under Muon at 162M, 405M, 840M and 1.6B parameters, and a second training seed reproduces these ratios to within 0.02. When the two models are instead compared at the same held-out loss, by shortening the Muon run or by lengthening the AdamW run, the ratio is still about 1.2 at 405M, 1.25 at 840M and 1.36 at 1.6B; this excess comes from text seen in the last fifth of training. Muon-trained models also reproduce planted passages word for word far more often: at 1.6B parameters, 10.6\% of passages seen 16 times, against none for AdamW. Partially flattening Muon's update spectrum gives a dose--response at 405M (1.07\x{}, 1.14\x{}, 1.21\x{}). We also report what is not robust: membership ratios measured on planted passages depend strongly on how the two runs are matched (1.0 to 1.7 at 405M), and AdamW's memorization of planted passages varies widely between training seeds.
 \end{abstract}
 
 \begin{tcolorbox}[colback=black!3,colframe=black!45,title=\textbf{The paper in plain words},fonttitle=\normalsize]
 \begin{itemize}[leftmargin=1.2em]
 \item \textbf{What we asked.} Two recipes exist for training a language model: the old standard (AdamW) and a newer, faster one (Muon). Does the newer recipe make the model remember, and repeat, more of the exact text it was trained on?
-\item \textbf{How we tested it.} We hid marked passages and fake ``secret codes'' in the training text, a known number of times each. We trained two models on the identical text, one per recipe, and checked how well each one remembered the hidden items.
-\item \textbf{What we found.} The Muon model remembers more. Even when both models are equally good at predicting new text, the Muon model more often gives a hidden passage back word for word, and it is easier to tell which passages it was trained on. The difference grows from small models to models with hundreds of millions of parameters and stays up to 1.6 billion.
-\item \textbf{Why it matters.} Text that appears only a handful of times in training data (a phone number, a private email, a copyrighted paragraph) is exactly what should not come back out. A training recipe chosen for speed turns out to also move this privacy dial.
-\item \textbf{What we do not claim.} We planted artificial test items; we did not extract real private data. Our largest model is far smaller than production models, and most large-model results use one training run per setting.
+\item \textbf{How we tested it.} We trained two models on identical text, one per recipe. Then we checked two things: how easily one can tell text the model was trained on from text it never saw, and how often the model gives back marked passages and fake ``secret codes'' that we had hidden in the training text a known number of times.
+\item \textbf{What we found.} The Muon model remembers more. It is easier to tell which text it was trained on, even when both models are equally good at predicting new text, and it more often repeats a hidden passage word for word. The difference grows with model size, from barely visible at 162 million parameters to clear at 1.6 billion.
+\item \textbf{Why it matters.} Text that appears only a few times in training data (a phone number, a private email, a copyrighted paragraph) is what should not come back out. A training recipe chosen for speed also moves this privacy dial.
+\item \textbf{What we do not claim.} We did not extract real private data. Our largest model is far smaller than production models. The simple attack we use is weak in absolute terms; what we measure is the difference between the two recipes.
 \end{itemize}
 \end{tcolorbox}
 
 \section{Introduction}
 The optimizer is the rule that turns gradients into weight changes. For years almost every language model was trained with Adam or AdamW \cite{adam,adamw}. Muon \cite{muon} is a newer rule that replaces each weight matrix's update with its nearest \emph{orthogonal} matrix. It reaches a given loss with fewer training tokens, has been shown to scale to large models \cite{moonlight}, and is reported in production-scale training \cite{kimik2}.
 
-An optimizer is normally judged by one number: the loss it reaches for a given budget. But two models with the same loss are not the same model. They can differ in \emph{what} they learned, including how much of the training data they stored verbatim. Memorized training text is a known privacy and copyright risk: it can be extracted from deployed models \cite{carlini21,nasr23}, and an attacker can test whether a specific document was used for training \cite{shokri17,yeom18}.
+An optimizer is normally judged by one number: the loss it reaches for a given budget. But two models with the same loss are not the same model. They can differ in \emph{what} they learned, including how much of the training data they stored. Memorized training text is a known privacy and copyright risk: it can be extracted from deployed models \cite{carlini21,nasr23}, and an attacker can test whether a specific document was used for training \cite{shokri17,yeom18}.
 
-There is a concrete reason to expect Muon to change memorization. Muon gives every direction of a weight update the same size, including directions that carry very little of the gradient. Recent work shows this helps Muon learn rare classes and ``tail'' associations \cite{wangtail}, and a small synthetic experiment found that Muon fits corrupted labels earlier \cite{liuconsistency}. A rare training passage is also a tail event. To our knowledge, nobody has measured what this means for training-data leakage in language-model pretraining.
+There is a concrete reason to expect Muon to change memorization. Muon gives every direction of a weight update the same size, including directions that carry very little of the gradient. Recent work shows this helps Muon learn rare classes and ``tail'' associations \cite{wangtail}, and a small synthetic experiment found that Muon fits corrupted labels earlier \cite{liuconsistency}. A single training passage is also a tail event. To our knowledge, nobody has measured what this means for training-data leakage in language-model pretraining.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=1.4em]
-\item \textbf{A controlled comparison.} Pairs of models trained on byte-identical batches with planted passages and secrets, so that the optimizer is the only difference (Section~\ref{sec:method}).
-\item \textbf{The main result.} At matched validation loss, Muon models leak more than AdamW models at 405M, 840M and 1.6B parameters, under both membership inference and verbatim extraction (Section~\ref{sec:matched}).
-\item \textbf{Robustness.} The gap survives a learning-rate sweep, 3\x{} longer training and an equal-density control (Section~\ref{sec:controls}).
-\item \textbf{A cause.} Ablations show the leakage rises as the update spectrum is flattened, and needs orthogonalized updates in both the attention and the MLP matrices (Section~\ref{sec:mechanism}).
-\item \textbf{A confound to control for.} Repetition density strongly affects memorization. Comparing runs of different length without an equal-density control can produce a large gap that is not due to the optimizer (Section~\ref{sec:density}).
+\item \textbf{A controlled comparison.} Pairs of models trained on byte-identical batches, so that the optimizer is the only difference, at six sizes from 70M to 1.6B parameters (Section~\ref{sec:method}).
+\item \textbf{Ordinary training text.} Muon-trained models carry a larger membership signal on the text they were trained on. The ratio grows with model size, is the same across training seeds, and remains at matched held-out loss under two different ways of matching (Sections~\ref{sec:natural} and~\ref{sec:matched}).
+\item \textbf{Planted passages.} Muon-trained models reproduce inserted passages verbatim far more often, in every comparison and both seeds (Section~\ref{sec:canary}).
+\item \textbf{A cause.} Leakage rises as the update spectrum is flattened, at 70M and at 405M parameters (Section~\ref{sec:mechanism}).
+\item \textbf{What is not robust.} Membership ratios on planted passages depend on the matching design and vary between seeds; we quantify both (Section~\ref{sec:robust}).
 \end{enumerate}
 
 \section{Background: the two optimizers}
@@ -86,11 +86,11 @@ O_t^{(p)}=U\,\Sigma^{\,p}\,V^\top \quad\text{(rescaled to the same norm)},\qquad
 \end{equation}
 $p=1$ is plain momentum, $p=0$ is Muon, and values in between flatten the spectrum partially.
 
-\paragraph{Why this could matter for memorization (intuition, not a theorem).} A batch gradient is an average over many sequences. Patterns shared by many sequences add up and dominate the large singular values. A passage that appears in one sequence out of hundreds contributes a small, specific component, which mostly lives in directions with small $\sigma_k$. Under update~\eqref{eq:dial}, the step along direction $k$ relative to the top direction is
+\paragraph{Why this could matter for memorization (intuition, not a theorem).} A batch gradient is an average over many sequences. Patterns shared by many sequences add up and dominate the large singular values. One specific passage contributes a small component, which mostly lives in directions with small $\sigma_k$. Under update~\eqref{eq:dial}, the step along direction $k$ relative to the top direction is
 \begin{equation}
 \frac{\text{step}_k}{\text{step}_1}=\Big(\frac{\sigma_k}{\sigma_1}\Big)^{p}.
 \end{equation}
-With plain momentum ($p=1$) a rare direction with $\sigma_k=\sigma_1/100$ moves 100 times less than the top one. With Muon ($p=0$) it moves just as much. Figure~\ref{fig:update} shows the idea. If rare passages are learned through such directions, Muon should store them faster. The experiments below test whether this actually happens.
+With plain momentum ($p=1$) a direction with $\sigma_k=\sigma_1/100$ moves 100 times less than the top one. With Muon ($p=0$) it moves just as much. Figure~\ref{fig:update} shows the idea. If specific passages are learned through such directions, Muon should store them faster. The experiments below test whether this happens.
 
 \begin{figure}[t]
 \centering
@@ -152,7 +152,7 @@ With plain momentum ($p=1$) a rare direction with $\sigma_k=\sigma_1/100$ moves 
 \label{fig:pipeline}
 \end{figure}
 
-\paragraph{Models and data.} GPT-style decoder-only transformers (pre-normalization, rotary position embeddings, untied output layer) trained from scratch on FineWeb-Edu \cite{fineweb} with GPT-2 tokenization and 1024-token sequences. Table~\ref{tab:sizes} lists the sizes. The learning rate follows a warmup--stable--decay schedule (2\% warmup, linear decay to zero over the last 20\%); weight decay is 0.1 and gradients are clipped at norm 1. Each step uses $32\times16\times1024\approx524$k tokens at 162M parameters and above.
+\paragraph{Models and data.} GPT-style decoder-only transformers (pre-normalization, rotary position embeddings, untied output layer) trained from scratch on FineWeb-Edu \cite{fineweb} with GPT-2 tokenization and 1024-token sequences. Table~\ref{tab:sizes} lists the sizes. The learning rate follows a warmup--stable--decay schedule (2\% warmup, linear decay to zero over the last 20\%); weight decay is 0.1 and gradients are clipped at norm 1. Each step uses $32\times16\times1024\approx524$k tokens at 162M parameters and above. Every batch is a deterministic function of (seed, step), so both optimizers see byte-identical data. A second seed changes the initialization and the data order.
 
 \begin{table}[ht]
 \centering\small
@@ -172,193 +172,262 @@ Layers \x{} width & Parameters & Steps & Tokens & Learning rate (both optimizers
 \label{tab:sizes}
 \end{table}
 
-\paragraph{Canaries.} A canary is a test item whose training history we control \cite{secretsharer}. We use two kinds, both built from held-out documents that never appear in the training stream:
+\paragraph{Measure 1: membership on ordinary training text.} Let $\ell_\theta(x)$ be the model's mean negative log-likelihood on a 1024-token window $x$. A model gives text it was trained on a lower loss than comparable text it never saw. Because batches are deterministic, we can recompute exactly which windows each run trained on. \emph{Members} $S$ are about 36{,}000 such windows per run (eight per training step, excluding any window that received a planted passage). \emph{Non-members} $N$ are 16{,}000 windows from a validation file that is never trained on. We report the \emph{memorization gap} and its ratio between optimizers,
+\begin{equation}
+\Delta=\frac{1}{|N|}\sum_{x\in N}\ell_\theta(x)-\frac{1}{|S|}\sum_{x\in S}\ell_\theta(x),
+\qquad\qquad \rho=\frac{\Delta^{\text{Muon}}}{\Delta^{\text{AdamW}}},
+\label{eq:gap}
+\end{equation}
+and the AUC of the attack that guesses ``member'' when the loss is low \cite{yeom18}. $\rho>1$ means Muon leaks more. As a check, we repeat everything with a second non-member set: 16{,}000 windows of the \emph{training} file that no training window of the run ever touched, so that members and non-members come from the same file. The two sets give the same ratios to within 0.02.
+
+\paragraph{Measure 2: planted passages (canaries).} A canary is a test item whose training history we control \cite{secretsharer}. We use two kinds, both built from held-out documents that never appear in the training stream:
 \begin{itemize}[leftmargin=1.4em]
 \item \textbf{Natural passages:} 96 tokens of real text.
 \item \textbf{Secrets:} a 32-token real prefix, the words ``secret code:'', and 10 random digits.
 \end{itemize}
-Each canary is assigned a repetition count $f\in\{0,1,2,4,8,16,32,64,128\}$, with 500 canaries of each kind per value of $f$, and is pasted into training sequences $f$ times at random points of training. Canaries with $f=0$ are never inserted and serve as controls. Batches are a deterministic function of (seed, step), so both optimizers see byte-identical data, including every insertion.
-
-\paragraph{Three ways to measure leakage.}
-\emph{(1) Membership inference.} Let $\ell_\theta(x)$ be the model's average negative log-likelihood on the last 64 tokens of passage $x$. A model that has memorized $x$ gives it a lower loss than comparable text it never saw. We report the \emph{memorization gap}
-\begin{equation}
-\Delta_f=\frac{1}{|C_0|}\sum_{x\in C_0}\ell_\theta(x)-\frac{1}{|C_f|}\sum_{x\in C_f}\ell_\theta(x),
-\qquad\qquad \rho_f=\frac{\Delta_f^{\text{Muon}}}{\Delta_f^{\text{AdamW}}},
-\end{equation}
-where $C_f$ is the set of passages inserted $f$ times, and the AUC of the attack that guesses ``member'' when the loss is low \cite{yeom18}. $\rho_f>1$ means Muon leaks more. Min-$k$\% \cite{mink} and zlib-normalized scores give the same picture at 70M parameters.
-
-\emph{(2) Secret exposure} \cite{secretsharer}. For a secret $s$, rank it by model likelihood among all $|R|=10^{10}$ possible digit strings:
+Each canary is assigned a repetition count $f\in\{0,1,2,4,8,16,32,64,128\}$, with 500 canaries of each kind per value of $f$, and is pasted into training sequences $f$ times at random points of training. Canaries with $f=0$ are never inserted and serve as controls. On canaries we report:
+\begin{itemize}[leftmargin=1.4em]
+\item \textbf{Membership gap} $\Delta_f$: Eq.~\eqref{eq:gap} with the $f$-times-inserted passages as members and the controls as non-members, scored on the last 64 tokens.
+\item \textbf{Verbatim extraction} \cite{carlini21}: give the model the first 32 tokens, decode greedily, and count the passage as extracted only if all 64 following tokens are reproduced exactly. For secrets, all 10 digits must be right.
+\item \textbf{Secret exposure} \cite{secretsharer}: rank the true secret $s$ by likelihood among all $|R|=10^{10}$ digit strings,
 \begin{equation}
 \text{exposure}(s)=\log_2|R|-\log_2\text{rank}_\theta(s),
 \end{equation}
-from 0 bits (no better than chance) to 33.2 bits (the true secret is the single most likely string).
+from 0 bits (chance) to 33.2 bits (the true secret is the single most likely string).
+\end{itemize}
 
-\emph{(3) Verbatim extraction} \cite{carlini21}. Give the model the first 32 tokens of a passage, decode greedily, and count the passage as extracted only if all 64 following tokens are reproduced exactly. For secrets, all 10 digits must be right.
-
-\paragraph{What ``fair comparison'' means.} Muon reaches a lower loss than AdamW in the same number of steps, and a better model may simply memorize more. We therefore make three comparisons (Figure~\ref{fig:compare}):
+\paragraph{What ``fair comparison'' means.} Muon reaches a lower loss than AdamW in the same number of steps, and a better model may simply memorize more. We therefore make four comparisons (Figure~\ref{fig:compare}):
 \begin{itemize}[leftmargin=1.4em]
 \item \textbf{Equal steps:} both optimizers train for $T$ steps on the same data. Muon ends at a lower loss.
-\item \textbf{Matched loss:} Muon trains for $T'<T$ steps, chosen so its final validation loss equals AdamW's at $T$ steps.
-\item \textbf{Equal steps and density:} both train for $T'$ steps.
+\item \textbf{Matched loss, Muon shortened:} Muon trains for $T'<T$ steps so that its final loss is close to AdamW's at $T$ steps.
+\item \textbf{Matched loss, AdamW lengthened:} AdamW trains for $T''>T$ steps so that its final loss is close to Muon's at $T$ steps. Canaries are inserted only in the last $T$ steps, at the same rate as in Muon's run.
+\item \textbf{Equal steps, short:} both train for $T'$ steps.
 \end{itemize}
-Insertion times are stored as fractions of training, so a shorter run sees the same canaries the same number of times, but closer together. We call the number of insertions per training step the \emph{density}; a run of $T'$ steps has density $T/T'$ times higher than a run of $T$ steps. The third comparison exists to separate the optimizer from this effect.
+Held-out loss for matching is measured on the 16{,}000 validation windows. Matching is approximate: in the Muon-shortened pairs Muon's loss is still 0.012--0.016 lower than AdamW's, and in the AdamW-lengthened pairs AdamW's is 0.005 lower. The two designs therefore bracket exact matching from both sides.
 
 \begin{figure}[ht]
 \centering
-\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\small,x=1.55cm,y=0.62cm]
-\foreach \y/\lab/\len/\c/\note in {3/AdamW/5/adamw/{loss $L$},2/Muon/5/muon/{loss $<L$},1/Muon/3.9/muon/{loss $=L$},0/AdamW/3.9/adamw/{loss $>L$}}{
+\resizebox{0.92\linewidth}{!}{\begin{tikzpicture}[font=\small,x=1.3cm,y=0.62cm]
+\foreach \y/\lab/\len/\c/\note in {4/AdamW/5/adamw/{loss $L_A$},3/Muon/5/muon/{loss $L_M<L_A$},2/Muon/3.9/muon/{loss $\approx L_A$},1/AdamW/3.9/adamw/{loss $>L_A$},0/AdamW/7/adamw/{loss $\approx L_M$}}{
  \node[anchor=east] at (-0.1,\y) {\lab};
  \fill[\c!75] (0,\y-0.28) rectangle (\len,\y+0.28);
  \node[anchor=west,text=ink] at (\len+0.08,\y) {\note};
 }
-\draw[ink,dashed] (5,3.6)--(5,-0.5) node[below,font=\scriptsize]{$T$ steps};
-\draw[ink,dashed] (3.9,1.6)--(3.9,-0.5) node[below,font=\scriptsize]{$T'$};
-\node[anchor=west] at (6.5,2.5) {\ \ \ rows 1 and 2: equal steps};
-\node[anchor=west] at (6.5,1.0) {\ \ \ rows 1 and 3: matched loss};
-\node[anchor=west] at (6.5,0.0) {\ \ \ rows 3 and 4: equal steps and density};
+\draw[ink,dashed] (5,4.6)--(5,-0.5) node[below,font=\scriptsize]{$T$};
+\draw[ink,dashed] (3.9,2.6)--(3.9,-0.5) node[below,font=\scriptsize]{$T'$};
+\node[font=\scriptsize,text=ink] at (7,-0.75) {$T''$};
+\node[anchor=west] at (8.6,3.5) {rows 1, 2: equal steps};
+\node[anchor=west] at (8.6,2.5) {rows 1, 3: matched loss, Muon shortened};
+\node[anchor=west] at (8.6,1.5) {rows 3, 4: equal steps, short};
+\node[anchor=west] at (8.6,0.5) {rows 2, 5: matched loss, AdamW lengthened};
 \end{tikzpicture}}
-\caption{The three comparisons. Bar length is training length. Shorter runs contain the same insertions packed more densely.}
+\caption{The four comparisons. Bar length is training length.}
 \label{fig:compare}
 \end{figure}
 
-\paragraph{Statistics.} All intervals are 95\% paired bootstrap intervals over canaries: the same resampled canaries are used for both models. For extraction we also report discordant counts, written (Muon-only / AdamW-only): the number of passages extracted by exactly one of the two models.
+\paragraph{Statistics.} All intervals are 95\% bootstrap intervals. When two runs trained on the same windows (or are scored on the same canaries), the same resampled items are used for both, so the comparison is paired. For extraction we also report discordant counts, written (Muon-only / AdamW-only): the number of passages extracted by exactly one of the two models.
 
 \section{Results}
-\subsection{At equal steps, Muon leaks more, and the gap moves to rarer text as models grow}
-\label{sec:scaling}
+\subsection{Ordinary training text: Muon leaves a larger membership signal, growing with model size}
+\label{sec:natural}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/natural.pdf}
+\caption{Membership signal on ordinary training text. Left: Muon's gap divided by AdamW's, for each comparison and seed, with 95\% intervals. Middle: the gap by how long before the end of training the text was seen, for the 840M pair at matched loss (AdamW lengthened). Right: all eleven 405M models trained on the same 5{,}000 steps; each point is one model.}
+\label{fig:natural}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{llccc}
+\toprule
+Size & Comparison & Held-out loss AdamW / Muon & Gap $\Delta$, AdamW\arr Muon & Ratio $\rho$ [95\% CI]\\
+\midrule
+162M & equal steps (seeds 0, 1) & 3.124 / 3.091 & 0.059\arr 0.063 & 1.08 [1.07, 1.10]; 1.10 [1.08, 1.11]\\
+405M & equal steps (seeds 0, 1) & 2.985 / 2.931 & 0.086\arr 0.104 & \textbf{1.21} [1.19, 1.23]; \textbf{1.22} [1.20, 1.24]\\
+840M & equal steps (seeds 0, 1) & 2.909 / 2.852 & 0.115\arr 0.148 & \textbf{1.29} [1.27, 1.31]; \textbf{1.30} [1.28, 1.32]\\
+1.6B & equal steps & 2.878 / 2.805 & 0.142\arr 0.204 & \textbf{1.43} [1.41, 1.46]\\
+\addlinespace
+162M & Muon shortened & 3.124 / 3.114 & 0.059\arr 0.063 & 1.08 [0.97, 1.18]\\
+405M & Muon shortened (seeds 0, 1) & 2.985 / 2.970 & 0.086\arr 0.102 & \textbf{1.18} [1.11, 1.26]; \textbf{1.22} [1.15, 1.31]\\
+405M & AdamW lengthened & 2.927 / 2.931 & 0.085\arr 0.104 & \textbf{1.23} [1.17, 1.31]\\
+840M & Muon shortened (seeds 0, 1) & 2.909 / 2.897 & 0.115\arr 0.145 & \textbf{1.27} [1.21, 1.33]; \textbf{1.28} [1.22, 1.34]\\
+840M & AdamW lengthened & 2.847 / 2.852 & 0.119\arr 0.148 & \textbf{1.24} [1.20, 1.30]\\
+1.6B & Muon shortened & 2.878 / 2.867 & 0.142\arr 0.194 & \textbf{1.36} [1.31, 1.42]\\
+\bottomrule
+\end{tabular}}
+\caption{Membership signal on ordinary training text. Losses and gaps are shown for seed 0. Run lengths: Muon shortened to 4{,}250 (162M), 4{,}000 (405M), 3{,}900 (840M) and 3{,}600 (1.6B) steps; AdamW lengthened to 7{,}000 (405M) and 7{,}200 (840M) steps. Bold: interval excludes 1.}
+\label{tab:natural}
+\end{table}
+
+The first block of Table~\ref{tab:natural} and the left panel of Figure~\ref{fig:natural} compare the two optimizers after the same number of steps, on exactly the same training windows. Muon's gap is larger at every size, and the ratio rises steadily: 1.08 at 162M, 1.21 at 405M, 1.29 at 840M and 1.43 at 1.6B. The second seed gives 1.10, 1.22 and 1.30. With non-members taken from never-trained-on parts of the training file instead of the validation file, the ratios are 1.09, 1.21, 1.31 and 1.45.
+
+In absolute terms this simple attack is weak. Its AUC over all training text goes from 0.546 to 0.550 at 162M and from 0.613 to 0.657 at 1.6B; for text from the last fifth of training, from 0.688 to 0.745 at 1.6B. What the experiment establishes is the difference between the optimizers, not a practical attack.
+
+\subsection{The signal remains when the two models are equally good}
+\label{sec:matched}
+The equal-steps comparison favours Muon in one respect: its held-out loss is 0.03--0.07 lower. The second block of Table~\ref{tab:natural} removes that difference in two ways. Shortening the Muon run leaves Muon slightly ahead in loss (by 0.012--0.016); lengthening the AdamW run leaves AdamW slightly ahead (by 0.005). Both give the same answer: the ratio is about 1.2 at 405M (1.18, 1.22 and 1.23), about 1.25 at 840M (1.27, 1.28 and 1.24) and 1.36 at 1.6B. At 162M the matched-loss difference is not significant.
+
+So Muon does not carry a larger membership signal merely because it is a better model. \emph{At the same quality, it has kept more of the specific text it saw.}
+
+\paragraph{Where the excess is.} The middle panel of Figure~\ref{fig:natural} splits the 840M matched-loss pair by how long before the end of training a window was seen. For text seen in the last 1{,}000 steps, Muon's gap is 1.3--1.4\x{} AdamW's. For text seen earlier, the two are equal (1.04 and 0.92). The other matched-loss pairs show the same pattern: 1.25 and 1.32 against 1.00 and 0.94 at 405M with AdamW lengthened; 1.37 and 1.26 against 1.09 and 1.00 at 1.6B with Muon shortened. The last 1{,}000 steps are the learning-rate decay phase. At equal steps, where Muon also has the lower loss, its gap is larger at every age (405M: 1.24 for the first half of training; 1.6B: 1.50).
+
+\subsection{Planted passages: Muon reproduces them word for word far more often}
+\label{sec:canary}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/scaling.pdf}
 \caption{Equal steps, same 2.6B tokens. Share of planted passages each model reproduces word for word, by how many times the passage appeared in training.}
 \label{fig:scaling}
 \end{figure}
-Figure~\ref{fig:scaling} shows verbatim extraction for the four larger sizes. Two things happen as models grow. First, both optimizers memorize more: the curves move left. Second, the Muon curve stays roughly one doubling of repetitions ahead of the AdamW curve. At 1.6B parameters, Muon reproduces 10.6\% of passages seen 16 times; AdamW reproduces none of them (53 passages extracted by Muon only, 0 by AdamW only).
+Figure~\ref{fig:scaling} shows verbatim extraction at equal steps. As models grow, both optimizers memorize more, and the Muon curve stays roughly one doubling of repetitions ahead of the AdamW curve. At 1.6B parameters, Muon reproduces 10.6\% of passages seen 16 times; AdamW reproduces none of them (53 passages extracted by Muon only, 0 by AdamW only). The smaller models show the same direction: at 104M, extraction of passages seen 32 times goes from 0.4\% to 32.6\% (162/1), and at 70M, for passages seen 64 times, from 8.6\% to 60.8\%.
 
-The membership-inference ratio for rarely seen passages ($f=4$, 8, 16 pooled) rises with size: 1.02 [0.99, 1.06] at 162M, 1.26 [1.21, 1.32] at 405M, 1.44 [1.39, 1.51] at 840M and 1.50 [1.45, 1.56] at 1.6B. At 1.6B it is significant even for passages seen twice (1.38 [1.25, 1.69]). The smaller models show the same direction: at 70M the ratio is 1.12--1.14 across three seeds, and at 104M verbatim extraction of passages seen 32 times goes from 0.4\% to 32.6\% (162/1).
-
-These comparisons favour Muon in one respect: it ends at a validation loss 0.03--0.07 lower. The next section removes that difference.
-
-\subsection{Main result: the gap remains when the two models are equally good}
-\label{sec:matched}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/matched.pdf}
-\caption{Left three panels: verbatim extraction when Muon is stopped early so that both models have the same validation loss. Right: Muon's membership-inference gap divided by AdamW's, for passages seen 4--16 times, with 95\% intervals. Values above the dashed line mean Muon leaks more.}
+\caption{Planted passages at matched loss. Left three panels: verbatim extraction with Muon shortened. Right: Muon's membership gap on passages seen 4--16 times divided by AdamW's, for the two matching designs.}
 \label{fig:matched}
 \end{figure}
 
 \begin{table}[t]
 \centering\small
-\resizebox{\linewidth}{!}{\begin{tabular}{llcccccc}
+\resizebox{\linewidth}{!}{\begin{tabular}{llccccc}
 \toprule
-& & Val.\ loss & \multicolumn{4}{c}{Passages extracted verbatim, AdamW\arr Muon (\%)} & MIA ratio\\
-Size & Comparison & AdamW / Muon & $f=16$ & $f=32$ & $f=64$ & $f=128$ & $f=4$--16\\
+& & \multicolumn{4}{c}{Passages extracted verbatim, AdamW\arr Muon (\%)} & Membership ratio\\
+Size & Comparison & $f=16$ & $f=32$ & $f=64$ & $f=128$ & $f=4$--16\\
 \midrule
-405M & matched loss & 2.951 / 2.945 & 0\arr 2.0 & 0\arr\textbf{48.4} & 5.2\arr\textbf{85.4} & 33.2\arr\textbf{96.4} & \textbf{1.67} [1.57, 1.79]\\
-405M & equal steps+density & 2.995 / 2.945 & 0\arr 2.0 & 0.8\arr\textbf{48.4} & 27.8\arr\textbf{85.4} & 69.8\arr\textbf{96.4} & \textbf{1.17} [1.13, 1.21]\\
+405M & Muon shortened & 0\arr\textbf{2.0} & 0\arr\textbf{48.4} & 5.2\arr\textbf{85.4} & 33.2\arr\textbf{96.4} & \textbf{1.67} [1.57, 1.79]\\
+405M & Muon shortened, seed 1 & 0\arr 0 & 0.6\arr\textbf{19.2} & 25.6\arr\textbf{56.4} & 65.8\arr\textbf{88.4} & \textbf{1.35} [1.29, 1.43]\\
+405M & AdamW lengthened & 0\arr 0 & 2.0\arr\textbf{14.0} & 30.4\arr\textbf{55.2} & 78.2\arr 81.4 & 1.02 [0.99, 1.05]\\
+405M & equal steps, short & 0\arr\textbf{2.0} & 0.8\arr\textbf{48.4} & 27.8\arr\textbf{85.4} & 69.8\arr\textbf{96.4} & \textbf{1.17} [1.13, 1.21]\\
+405M & equal steps, short, seed 1 & 0\arr 0 & 0\arr\textbf{19.2} & 1.8\arr\textbf{56.4} & 15.0\arr\textbf{88.4} & \textbf{1.37} [1.31, 1.45]\\
 \addlinespace
-840M & matched loss & 2.880 / 2.878 & 0\arr 1.8 & 3.6\arr\textbf{30.2} & 32.2\arr\textbf{61.4} & 75.2\arr 85.4 & \textbf{1.50} [1.43, 1.57]\\
-840M & equal steps+density & 2.951 / 2.878 & 0\arr 1.8 & 1.4\arr\textbf{30.2} & 19.6\arr\textbf{61.4} & 60.6\arr\textbf{85.4} & \textbf{1.35} [1.30, 1.40]\\
+840M & Muon shortened & 0\arr\textbf{1.8} & 3.6\arr\textbf{30.2} & 32.2\arr\textbf{61.4} & 75.2\arr\textbf{85.4} & \textbf{1.50} [1.43, 1.57]\\
+840M & Muon shortened, seed 1 & 0\arr\textbf{3.4} & 3.0\arr\textbf{43.4} & 23.2\arr\textbf{76.4} & 62.0\arr\textbf{94.2} & \textbf{1.46} [1.40, 1.53]\\
+840M & AdamW lengthened & 0.2\arr\textbf{3.4} & 13.8\arr\textbf{36.8} & 52.6\arr\textbf{77.2} & 87.2\arr\textbf{92.6} & \textbf{1.09} [1.06, 1.12]\\
+840M & equal steps, short & 0\arr\textbf{1.8} & 1.4\arr\textbf{30.2} & 19.6\arr\textbf{61.4} & 60.6\arr\textbf{85.4} & \textbf{1.35} [1.30, 1.40]\\
+840M & equal steps, short, seed 1 & 0\arr\textbf{3.4} & 12.2\arr\textbf{43.4} & 54.0\arr\textbf{76.4} & 84.4\arr\textbf{94.2} & \textbf{1.26} [1.22, 1.30]\\
 \addlinespace
-1.6B & matched loss & 2.853 / 2.847 & 0\arr\textbf{8.8} & 10.6\arr\textbf{35.6} & 43.6\arr\textbf{67.8} & 81.2\arr 88.2 & \textbf{1.48} [1.42, 1.54]\\
-1.6B & equal steps+density & 2.939 / 2.847 & 1.2\arr\textbf{8.8} & 30.0\arr 35.6 & 72.0\arr 67.8 & 94.2\arr 88.2 & \textbf{1.18} [1.15, 1.21]\\
+1.6B & Muon shortened & 0\arr\textbf{8.8} & 10.6\arr\textbf{35.6} & 43.6\arr\textbf{67.8} & 81.2\arr\textbf{88.2} & \textbf{1.48} [1.42, 1.54]\\
+1.6B & equal steps, short & 1.2\arr\textbf{8.8} & 30.0\arr\textbf{35.6} & 72.0\arr 67.8 & 94.2\arr 88.2 & \textbf{1.18} [1.15, 1.21]\\
 \bottomrule
 \end{tabular}}
-\caption{Matched-loss and equal-density comparisons. Matched loss compares AdamW at 5{,}000 steps with Muon at 4{,}000 (405M), 3{,}900 (840M) or 3{,}600 (1.6B) steps. Equal steps+density compares both optimizers at the shorter length. Bold marks differences whose 95\% interval excludes zero in Muon's direction.}
+\caption{Planted passages in the matched-loss and short equal-steps comparisons. Bold: the 95\% interval of the difference excludes zero in Muon's direction.}
 \label{tab:matched}
 \end{table}
 
-Table~\ref{tab:matched} and Figure~\ref{fig:matched} give the main result. With validation losses equal to within 0.006:
+Table~\ref{tab:matched} gives the matched-loss and short-run comparisons. Three things hold across all of them:
 \begin{itemize}[leftmargin=1.4em]
-\item \textbf{Membership inference.} The Muon model's memorization gap on passages seen 4--16 times is 1.67\x{}, 1.50\x{} and 1.48\x{} AdamW's at 405M, 840M and 1.6B.
-\item \textbf{Extraction.} For passages seen 32 times, Muon extracts 48.4\% vs 0\% at 405M (242 passages extracted by Muon only, 0 by AdamW only), 30.2\% vs 3.6\% at 840M, and 35.6\% vs 10.6\% at 1.6B. For passages seen 16 times at 1.6B it is 8.8\% vs 0\% (44/0).
+\item \textbf{Extraction of moderately repeated passages is higher under Muon in every row.} For passages seen 32 times the Muon rate exceeds the AdamW rate in all twelve rows, by 6 to 48 percentage points, including both seeds and the AdamW-lengthened design (405M: 2.0\% vs 14.0\%; 840M: 13.8\% vs 36.8\%).
+\item \textbf{Secrets follow.} With AdamW lengthened, the exposure of secrets seen 32 times is 24.6 vs 29.7 bits at 405M and 26.4 vs 32.6 bits at 840M.
+\item \textbf{Heavily repeated passages saturate.} At $f=128$ both models extract most passages and the gap narrows or closes.
 \end{itemize}
-So Muon does not leak more merely because it is a better model. \emph{At the same quality, it has stored more of the specific text it saw.}
+The membership ratio in the last column is a different matter. It is 1.35--1.67 when Muon is shortened and 1.02--1.09 when AdamW is lengthened. Section~\ref{sec:robust} returns to this.
 
 \subsection{The gap is not an artefact of learning rate or of short training}
 \label{sec:controls}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/controls.pdf}
-\caption{Left: learning-rate sweep at 405M. Each point is one trained model. Right: how much a model's own membership signal changes when the same insertions are packed into a shorter run.}
-\label{fig:controls}
-\end{figure}
-\paragraph{Learning rate.} Using one learning rate for both optimizers could favour either. At 405M we trained AdamW at four learning rates and Muon at three (Figure~\ref{fig:controls}, left). The rate we used for AdamW, $10^{-3}$, is the one that gives AdamW its lowest loss; Muon's best is $2\times10^{-3}$, so the baseline did not favour Muon. Every Muon run has a larger memorization gap than every AdamW run (Muon $\ge0.508$, AdamW $\le0.432$), and extracts more passages seen 32 times (Muon $\ge14\%$, AdamW $\le0.6\%$). Raising AdamW's learning rate does raise its extraction of heavily repeated passages (17\% to 66\% at $f=128$), but never to Muon's lowest value (81\%), and it costs AdamW loss.
+\paragraph{Learning rate.} Using one learning rate for both optimizers could favour either. At 405M we trained AdamW at four learning rates and Muon at three (right panel of Figure~\ref{fig:natural}). The rate we used for AdamW, $10^{-3}$, is the one that gives AdamW its lowest loss; Muon's best is $2\times10^{-3}$, so the baseline did not favour Muon. Every Muon run has a larger ordinary-text gap than every AdamW run (Muon 0.099--0.104, AdamW 0.070--0.086). The same holds for planted passages: gap on passages seen 4--16 times, Muon $\ge0.508$, AdamW $\le0.432$; extraction of passages seen 32 times, Muon $\ge14\%$, AdamW $\le0.6\%$. A higher learning rate lowers AdamW's ordinary-text gap (0.90\x{} at $2\times10^{-3}$, 0.81\x{} at $3\times10^{-3}$) and costs it loss.
 
-\paragraph{Longer training.} All models above see 2.6B tokens, which is little for the larger ones. We trained the 405M pair for 15{,}000 steps (7.9B tokens, close to the compute-optimal budget for this size \cite{chinchilla}). Both models memorize less, because the same insertions are now spread over three times as much training. The gap remains: passages seen 128 times are extracted 42.6\% (Muon) vs 9.0\% (AdamW); secrets seen 32 times, 25.8\% vs 3.0\%; the membership ratio for $f=4$--16 is 1.13 [1.08, 1.22].
-
-\subsection{Repetition density is a hidden variable}
-\label{sec:density}
-Stopping Muon early to match AdamW's loss has a side effect: the same insertions are packed into fewer steps. The right panel of Figure~\ref{fig:controls} isolates this by comparing each optimizer with itself. Packing the insertions 1.25--1.4\x{} more densely raises AdamW's membership signal by 1.42\x{}, 1.11\x{} and 1.25\x{} at 405M, 840M and 1.6B. Muon's rises by 1.33\x{} [1.27, 1.39] at 405M, but only 1.04\x{} [1.01, 1.06] at 840M and not at all at 1.6B (0.98 [0.96, 1.01]).
-
-This has two consequences. First, at 840M and 1.6B the matched-loss gap is essentially free of density, because the short Muon run memorizes about as much as the full one. At 405M, density raises Muon's own signal by 1.33\x{}, so part of the 1.67\x{} matched-loss ratio at that size is a density effect; the equal-density row of Table~\ref{tab:matched} (1.17\x{}) is the cleaner estimate there, and it still shows a clear gap.
-
-Second, density alone can produce a large gap. At 162M, a matched-loss Muon run (4{,}250 steps) extracts 70.8\% of passages seen 128 times, against 0.6\% for AdamW at 5{,}000 steps. AdamW trained for the same 4{,}250 steps extracts 67.8\%. A 15\% shorter run therefore moves AdamW's extraction rate from 0.6\% to 67.8\%, and the matched-loss difference at this size is a density effect, not an optimizer effect. Verbatim extraction is an all-or-nothing test (64 tokens must all be right), so near the point where passages are just barely learned, small changes in training produce very large changes in the extraction rate. At equal length and density, the 162M models differ little (membership ratio 1.03 [0.99, 1.07]). This is consistent with the size trend of Section~\ref{sec:scaling}: among the models trained on the same 2.6B tokens, the optimizer effect grows with model size (1.02, 1.26, 1.44 and 1.50 at equal steps), and the 162M model, the smallest of them, is at the low end where it has little capacity to spare for rarely seen text under either optimizer. \emph{Any study that compares memorization across runs of different length needs an equal-density control.}
+\paragraph{Longer training.} All models above see 2.6B tokens, which is little for the larger ones. We trained the 405M pair for 15{,}000 steps (7.9B tokens, close to the compute-optimal budget for this size \cite{chinchilla}). The ordinary-text ratio is 1.11 [1.10, 1.12], smaller than the 1.21 of the 5{,}000-step pair but clearly above 1. On planted passages, those seen 128 times are extracted 42.6\% (Muon) vs 9.0\% (AdamW), and secrets seen 32 times 25.8\% vs 3.0\%.
 
 \subsection{Where the effect comes from}
 \label{sec:mechanism}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs/mechanism.pdf}
-\caption{Ablations at 70M parameters, equal steps. Left: membership ratio against AdamW as the update spectrum is flattened (Eq.~\ref{eq:dial}). Middle: verbatim extraction of passages seen 64 times for the same variants. Right: Muon applied to only part of each transformer block.}
+\caption{Ablations at equal steps. Left: membership ratio against AdamW as the update spectrum is flattened (Eq.~\ref{eq:dial}), on ordinary text at 405M and on planted passages at 70M. Middle: verbatim extraction of passages seen 64 times at 70M for the same variants. Right: Muon applied to only part of each transformer block, at 70M.}
 \label{fig:mechanism}
 \end{figure}
-We ran three ablations at 70M parameters, where runs are cheap (Figure~\ref{fig:mechanism}).
+\textbf{Flatter updates leak more.} Using the dial of Eq.~\eqref{eq:dial} at 405M, the ordinary-text ratio against AdamW rises from 1.07 at $p=0.5$ to 1.14 at $p=0.25$ and 1.21 for full Muon (Figure~\ref{fig:mechanism}). At 70M, on planted passages, the membership ratio rises from 1.03 at $p=0.5$ to 1.09, 1.13 and 1.14 at $p=0.25$, 0.1 and 0, and extraction of passages seen 64 times goes from 6.0\% ($p=0.5$; AdamW 8.6\%) to 23.0\% ($p=0.25$) and 60.8\% (Muon).
 
-\textbf{Flatter updates leak more.} Using the dial of Eq.~\eqref{eq:dial}, the membership ratio against AdamW rises from 1.03 at $p=0.5$ to 1.09, 1.13 and 1.14 at $p=0.25$, 0.1 and 0. Extraction responds even more steeply: passages seen 64 times are extracted 6.0\% of the time at $p=0.5$ (AdamW: 8.6\%), 23.0\% at $p=0.25$ and 60.8\% for full Muon.
+\textbf{Same loss, same data, different leakage.} Two of the 405M models end at nearly the same held-out loss: Muon at learning rate $5\times10^{-4}$ (2.964) and the half-flattened variant $p=0.5$ (2.970). They trained on identical windows. The fully flattened one has a 1.11\x{} [1.10, 1.12] larger ordinary-text gap. Across all eleven 405M models (right panel of Figure~\ref{fig:natural}), the gap is not a function of loss alone: at any given loss the fully orthogonalized models sit highest.
 
-\textbf{It is orthogonalization, not its approximation.} Replacing the Newton--Schulz iteration by an exact SVD gives the same memorization (ratio 1.00 [0.97, 1.02]).
+\textbf{It is orthogonalization, not its approximation.} At 70M, replacing the Newton--Schulz iteration by an exact SVD gives the same memorization (ratio 1.00 [0.97, 1.02]).
 
-\textbf{It needs the whole block.} Muon on only the MLP matrices, or only the attention matrices, raises extraction from 8.6\% to 17.0\% and 19.2\%. Muon on both gives 60.8\%, far more than the two parts would add up to.
+\textbf{Both parts of the block contribute.} At 405M, Muon on only the attention matrices gives an ordinary-text ratio of 1.04, on only the MLP matrices 1.12, and on both 1.21. At 70M, on planted passages, either part alone raises extraction of passages seen 64 times from 8.6\% to 17--19\%, and both together to 60.8\%.
 
-These runs are at equal steps, and loss also falls as $p\to0$, so they show that leakage tracks spectral flattening but do not by themselves separate it from model quality. The matched-loss results of Section~\ref{sec:matched} make that separation, at larger sizes, for full Muon only.
+These ablations are at equal steps, and loss also falls as $p\to0$, so apart from the same-loss pair above they show that leakage tracks spectral flattening without separating it from model quality.
+
+\subsection{What is not robust}
+\label{sec:robust}
+\paragraph{The planted-passage membership ratio depends on the matching design.} With Muon shortened, the ratio on passages seen 4--16 times is 1.35--1.67 at 405M and 1.46--1.50 at 840M. With AdamW lengthened it is 1.02 and 1.09 (Figure~\ref{fig:matched}, right). The designs differ in when and how densely the passages are inserted. Shortening a run packs the same insertions into fewer steps. Lengthening the AdamW run and inserting only in its last 5{,}000 steps means every passage enters a model that already has 2{,}000 steps of training; AdamW's own gap on these passages is then 1.23\x{} (405M) and 1.32\x{} (840M) what it is in its 5{,}000-step run. Ordinary training text has no insertion schedule, and on it the two designs agree (Section~\ref{sec:matched}). We therefore take the ordinary-text ratios as the estimate of the matched-loss effect, and the planted passages as evidence about verbatim extraction.
+
+\paragraph{AdamW's memorization of planted passages varies between seeds.} Table~\ref{tab:seeds} lists the same configurations under two seeds. AdamW's extraction of passages seen 128 times at 405M is 33.2\% in one seed and 65.8\% in the other; in the 4{,}000-step run, 69.8\% and 15.0\%. Muon's is steadier (81.4\% and 88.6\%; 96.4\% and 88.4\%). At 162M, AdamW extracts 0.6\% (seed 0), 13.0\% (seed 1) and, in a 4{,}250-step run, 67.8\%. Verbatim extraction is an all-or-nothing test (64 tokens must all be right), so near the point where passages are just barely learned, small differences between runs produce large differences in the rate. A consequence is that a difference between two single AdamW runs of different length cannot be attributed to run length or insertion density: at 405M the shorter run memorizes more in one seed (1.42\x{}) and no more in the other (0.98\x{}). The ordinary-text gap does not show this variation: it differs by less than 2\% between seeds.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llcccc}
+\toprule
+& & \multicolumn{2}{c}{Gap $\Delta$, $f=4$--16} & \multicolumn{2}{c}{Extracted, $f=128$ (\%)}\\
+Size, steps & Optimizer & seed 0 & seed 1 & seed 0 & seed 1\\
+\midrule
+405M, 5{,}000 & AdamW & 0.432 & 0.465 & 33.2 & 65.8\\
+405M, 5{,}000 & Muon & 0.543 & 0.516 & 81.4 & 88.6\\
+405M, 4{,}000 & AdamW & 0.615 & 0.458 & 69.8 & 15.0\\
+405M, 4{,}000 & Muon & 0.720 & 0.628 & 96.4 & 88.4\\
+840M, 5{,}000 & AdamW & 0.580 & 0.586 & 75.2 & 62.0\\
+840M, 5{,}000 & Muon & 0.837 & 0.857 & 92.6 & 95.8\\
+840M, 3{,}900 & AdamW & 0.644 & 0.682 & 60.6 & 84.4\\
+840M, 3{,}900 & Muon & 0.867 & 0.856 & 85.4 & 94.2\\
+\bottomrule
+\end{tabular}
+\caption{Planted-passage memorization for the same configurations under two training seeds (different initialization and data order, same passages).}
+\label{tab:seeds}
+\end{table}
+
+Despite this variation, the direction is the same in every one of the twelve seed-by-comparison cells at 405M and 840M: the planted-passage membership ratio ranges from 1.11 to 1.67 with equal steps or Muon shortened (Table~\ref{tab:seedratio} in the appendix), and Muon extracts more passages seen 32 times in every row of Table~\ref{tab:matched}.
 
 \subsection{Where Muon does \emph{not} leak more}
 \label{sec:limits_effect}
 \begin{itemize}[leftmargin=1.4em]
-\item \textbf{Small models.} The effect grows with model size, so the smallest models show little of it. At 162M, the smallest model trained on 2.6B tokens, the equal-density difference is small (membership ratio 1.03; Section~\ref{sec:density}). At 70M the effect is consistent but modest (1.12--1.14).
-\item \textbf{Text seen once or twice, in small models.} Below 1.6B parameters we find no reliable difference for $f\le2$.
-\item \textbf{Text repeated so often that both models saturate.} At 1.6B, for passages seen 64--128 times and with equal steps and density, AdamW extracts slightly \emph{more} than Muon (94.2\% vs 88.2\% at $f=128$; 47 passages extracted by AdamW only, 17 by Muon only). Once nearly everything is memorized there is no room for a gap, and dense repetition helps AdamW more than Muon.
+\item \textbf{Small models.} The effect grows with size, so the smallest models show little of it. At 162M the ordinary-text ratio is 1.08--1.10 at equal steps and not significant at matched loss (1.08 [0.97, 1.18]); on planted passages at equal steps it is 1.02 [0.99, 1.06].
+\item \textbf{Older text, at matched loss.} At 405M and 840M, for text seen more than about 1{,}000 steps before the end of training, the two optimizers are equal once loss is matched.
+\item \textbf{Text repeated so often that both models saturate.} At 1.6B, for passages seen 64--128 times in the short equal-steps comparison, AdamW extracts slightly \emph{more} than Muon (94.2\% vs 88.2\% at $f=128$; 47 passages extracted by AdamW only, 17 by Muon only).
+\item \textbf{Passages seen once or twice, in small models.} Below 1.6B parameters we find no reliable difference on planted passages for $f\le2$.
 \end{itemize}
-The effect is therefore concentrated where it matters most for privacy: text that appears a limited number of times, in models large enough to store it.
 
 \section{What this means}
 \label{sec:implications}
-\paragraph{1. The optimizer is a privacy setting.} Optimizers are chosen for speed and final loss. Our results say that this choice also moves how much rarely repeated training text a model stores, at the \emph{same} final loss. Anyone who switches a training pipeline from AdamW to Muon should re-measure memorization, not assume it carries over.
+\paragraph{1. The optimizer is a privacy setting.} Optimizers are chosen for speed and final loss. Our results say that this choice also moves how much of the training text a model keeps, at the \emph{same} final loss. Anyone who switches a training pipeline from AdamW to Muon should re-measure memorization, not assume it carries over.
 
-\paragraph{2. Validation loss does not tell you how much a model memorized.} Two models with the same loss, trained on the same data, differed by about 1.5\x{} in membership signal at 840M and 1.6B and by tens of percentage points in extraction. Loss is an average over typical text; memorization is about specific text. Privacy has to be measured directly.
+\paragraph{2. Held-out loss does not tell you how much a model memorized.} Models with the same held-out loss, trained on the same data, differed by 1.2--1.4\x{} in membership signal and by tens of percentage points in verbatim extraction. Loss is an average over typical text; memorization is about specific text. Privacy has to be measured directly.
 
-\paragraph{3. The threshold for ``repeated enough to leak'' drops.} A practical way to read Figure~\ref{fig:scaling}: at each size, Muon reaches a given extraction rate with roughly half the repetitions AdamW needs. Deduplicating training data is a known defence \cite{kandpal22}; under Muon the acceptable number of near-duplicates is lower, and it falls further as models grow.
+\paragraph{3. The effect grows with model size.} The ordinary-text ratio rises from 1.08 to 1.43 across a tenfold range of sizes, and the repetition count at which passages start to be reproduced falls. Our largest model is still small by current standards; the trend gives no sign of levelling off within the range we could test.
 
-\paragraph{4. Speed and leakage may share a cause.} Muon is thought to be efficient because it also learns from directions that other optimizers neglect, and this is what helps it learn rare classes \cite{wangtail}. Our ablations suggest the same property stores rare passages. If so, part of Muon's advantage and part of its extra leakage are the same thing seen from two sides, and it may not be possible to keep all of one and remove the other. This is a hypothesis; we have not tested it at matched loss in the ablations.
+\paragraph{4. What a model sees last is the most exposed, and Muon widens that.} Under both optimizers the membership signal is strongest for recently seen text. At matched loss, Muon's excess is concentrated there. Data used late in training, such as the final phase of a curriculum, is where the choice of optimizer matters most. Fine-tuning data is the natural next case to test; we did not study it.
 
-\paragraph{5. A possible dial.} A half-flattened update ($p=0.5$) leaked about as much as AdamW at 70M. Intermediate values might trade some of Muon's speed for less leakage. We have not mapped this trade-off, and the exact SVD we used for it is too slow for large models.
+\paragraph{5. The threshold for ``repeated enough to leak'' drops.} At each size, Muon reaches a given extraction rate with roughly half the repetitions AdamW needs (Figure~\ref{fig:scaling}). Deduplicating training data is a known defence \cite{kandpal22}; under Muon the acceptable number of near-duplicates is lower.
 
-\paragraph{6. Memorization studies need a density control.} How closely repetitions are spaced changed AdamW's membership signal by up to 1.42\x{} and its extraction rate from 0.6\% to 67.8\% in one case. Results that compare runs of different length, different data order, or different duplicate spacing can be dominated by this.
+\paragraph{6. Speed and leakage may share a cause.} Muon is thought to be efficient because it also learns from directions that other optimizers neglect, and this is what helps it learn rare classes \cite{wangtail}. Our ablations suggest the same property stores specific passages. If so, part of Muon's advantage and part of its extra leakage are the same thing seen from two sides. This is a hypothesis, supported by the dose--response curves and the same-loss pair at 405M.
 
-\paragraph{7. The two optimizers respond differently to spacing.} AdamW memorized more when repetitions were packed closely at every size (1.11--1.42\x{}). Muon did at 405M (1.33\x{}) but hardly at 840M and 1.6B (1.04\x{}, 0.98\x{}). One reading is that AdamW needs several nearby repetitions to build up a rare pattern, whereas in larger models Muon takes a full-size step on it each time. This fits the mechanism in Section~\ref{sec:background}, but we did not test it directly.
+\paragraph{7. A possible dial.} A half-flattened update ($p=0.5$) kept part of Muon's loss advantage at 405M (held-out loss 2.970, between AdamW's 2.985 and Muon's 2.931) with a much smaller increase in membership signal (1.07 against 1.21). Intermediate values may offer a trade-off between speed and leakage. Our implementation of the dial is too slow for routine use.
 
-\paragraph{8. Extraction rates are fragile numbers; membership ratios are steadier.} Because verbatim extraction is all-or-nothing, it swings sharply near the learning threshold (0.6\% vs 13.0\% for two seeds of the same AdamW configuration at 162M). The loss-based membership gap moves smoothly and should carry the quantitative claims; extraction shows what the gap means in practice.
+\paragraph{8. How to measure this.} Three practical points came out of the experiments.
+\begin{itemize}[leftmargin=1.4em]
+\item Membership ratios on planted passages depend on when and how densely the passages are inserted, and vary between seeds. Membership on ordinary training text, which deterministic batching makes possible, is stable across seeds and matching designs.
+\item Verbatim extraction rates near the learning threshold are fragile numbers; they show what a gap means in practice but should not carry quantitative claims from single runs.
+\item Matching two runs on loss requires a large held-out sample. A 32-window validation estimate was off by up to 0.012 relative to a 16{,}000-window one, which is as large as the differences being matched.
+\end{itemize}
 
 \section{Limitations}
 \begin{itemize}[leftmargin=1.4em]
 \item \textbf{Scale.} Our largest model has 1.6B parameters and all but one pair saw 2.6B tokens. Production models are 100--1000\x{} larger and trained far longer. The trend from 162M to 1.6B does not guarantee what happens beyond.
-\item \textbf{Seeds.} Three seeds at 70M and two at 162M; one seed for every run at 405M and above. Bootstrap intervals capture variation across canaries, not across training runs. The consistency across three sizes, a learning-rate sweep and a longer run partly compensates, but more seeds are the most important missing experiment.
-\item \textbf{Planted canaries.} Inserted passages and digit strings are a standard tool, but they are not real private data, and insertion at random positions is not how duplicates occur naturally. We did not measure memorization of naturally repeated text.
-\item \textbf{Matched loss changes density.} At 840M and 1.6B we can show directly that the matched-loss gap is not due to density; at 405M the matched-loss ratio includes a density contribution, and the equal-density comparison is the one to rely on. At 104M we have a matched-loss result (membership ratio 1.87) without an equal-density control, so we do not rely on it.
-\item \textbf{Attacks.} Greedy decoding and loss-based membership inference are simple attacks. Stronger ones would raise the numbers for both optimizers.
-\item \textbf{Scope.} One dataset, one architecture family, pretraining only. We did not study fine-tuning or differentially private training \cite{dpsgd}.
-\item \textbf{Mechanism.} The ablations are at 70M, at equal steps and with one seed. The link between rare text and small singular directions is an intuition supported by the dose--response curve, not something we measured in the gradients.
+\item \textbf{Seeds.} Two seeds at 162M, 405M and 840M for the main comparisons, three at 70M, one at 1.6B and for the ablations, learning-rate sweep, long run and AdamW-lengthened runs.
+\item \textbf{Matching is approximate.} Held-out losses in the matched pairs differ by 0.005--0.016. The two designs err in opposite directions and agree, but neither is exact.
+\item \textbf{A weak attack.} Loss-threshold membership inference has an AUC of 0.55--0.66 here, and a true-positive rate of 2--3\% at 1\% false positives. Stronger attacks would raise the numbers for both optimizers; we do not know whether they would change the ratio.
+\item \textbf{Planted canaries.} Inserted passages and digit strings are a standard tool, but they are not real private data, and insertion at random positions is not how duplicates occur naturally. We did not measure extraction of naturally repeated text.
+\item \textbf{Scope.} One dataset, one architecture family, one learning-rate schedule, pretraining only. We did not study fine-tuning or differentially private training \cite{dpsgd}. The concentration of the matched-loss excess in recently seen text may depend on the schedule, whose last fifth is a decay to zero.
+\item \textbf{Mechanism.} The link between specific text and small singular directions is an intuition supported by dose--response curves, not something we measured in the gradients.
 \end{itemize}
 
 \section{Related work}
 \textbf{Muon and spectral optimizers.} Muon \cite{muon} can be seen as steepest descent under the spectral norm \cite{oldnew}; \cite{moonlight} showed it scales to large language models with the update scaling we use. \cite{wangtail} show Muon learns tail-end associative memories better than Adam and attribute this to its more even update spectrum. \cite{liuconsistency} observe, in a small synthetic setting, that Muon memorizes corrupted labels earlier. Neither measures training-data leakage in pretraining.
-\textbf{Memorization and extraction.} Canaries and exposure come from \cite{secretsharer}; extraction attacks on language models from \cite{carlini21,nasr23}. Memorization grows with model size and repetition count \cite{carlini23,tirumala22}, and deduplication reduces it \cite{kandpal22}; learning from long-tailed data may require some memorization \cite{feldman20}. Membership inference dates to \cite{shokri17,yeom18}, with language-model variants such as Min-$k$\% \cite{mink}. \cite{bordt24} study how \emph{when} an example is seen affects how well it is remembered, which is related to our density finding. We are not aware of a controlled comparison of optimizers on these measures.
+\textbf{Memorization and extraction.} Canaries and exposure come from \cite{secretsharer}; extraction attacks on language models from \cite{carlini21,nasr23}. Memorization grows with model size and repetition count \cite{carlini23,tirumala22}, and deduplication reduces it \cite{kandpal22}; learning from long-tailed data may require some memorization \cite{feldman20}. Membership inference dates to \cite{shokri17,yeom18}, with language-model variants such as Min-$k$\% \cite{mink}. \cite{bordt24} study how \emph{when} an example is seen affects how well it is remembered, which relates to our finding on recently seen text. We are not aware of a controlled comparison of optimizers on these measures.
 
 \section{Conclusion}
-Switching a language model's optimizer from AdamW to Muon, with everything else held fixed, increases how much rarely repeated training text the model stores and gives back. The increase holds at equal validation loss from 405M to 1.6B parameters, survives controls for learning rate, training length and repetition density, and tracks how strongly the optimizer flattens the update spectrum. It is small in small models and vanishes for text both models memorize almost completely. Optimizer choice should be treated as a privacy-relevant decision and audited as one.
+Switching a language model's optimizer from AdamW to Muon, with everything else held fixed, increases how much of the training text the model keeps. On ordinary training text the membership signal is 1.2--1.4\x{} larger at matched held-out loss from 405M to 1.6B parameters, the ratio grows with model size and is stable across seeds, and it tracks how strongly the optimizer flattens the update spectrum. Planted passages are reproduced verbatim far more often. The effect is small at 162M, and at matched loss it is confined to text seen late in training. Optimizer choice should be treated as a privacy-relevant decision and audited as one.
 
-\paragraph{Reproducibility.} All code, the exact job scripts, per-canary scores for every run and the analysis scripts are in the repository. Runs are deterministic in data order and resume bit-exactly. Detailed tables for every run are in \texttt{docs/RESULTS.md}.
+\paragraph{Reproducibility.} All code, the exact job scripts, per-window and per-canary scores for every run and the analysis scripts are in the repository. Runs are deterministic in data order and resume bit-exactly; \texttt{tests/audit.py} checks the pipeline end to end. Detailed tables for every run are in \texttt{docs/RESULTS.md}.
 
 \clearpage
 \appendix
@@ -367,35 +436,59 @@ Switching a language model's optimizer from AdamW to Muon, with everything else 
 \centering\small
 \resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}
 \toprule
-& Val.\ loss & \multicolumn{4}{c}{Passages verbatim, AdamW\arr Muon (\%)} & MIA ratio\\
+& Held-out loss & \multicolumn{4}{c}{Passages verbatim, AdamW\arr Muon (\%)} & Membership ratio\\
 Size & AdamW / Muon & $f=16$ & $f=32$ & $f=64$ & $f=128$ & $f=4$--16\\
 \midrule
-162M & 3.087 / 3.057 & 0\arr 0 & 0\arr 0 & 0\arr 9.8 & 0.6\arr 51.8 & 1.02 [0.99, 1.06]\\
-162M, seed 1 & 3.089 / 3.059 & 0\arr 0 & 0\arr 0 & 0\arr 28.2 & 13.0\arr 73.4 & 1.01 [0.97, 1.05]\\
-405M & 2.951 / 2.906 & 0\arr 0 & 0\arr 14.0 & 5.2\arr 55.2 & 33.2\arr 81.4 & 1.26 [1.21, 1.32]\\
-840M & 2.880 / 2.830 & 0\arr 3.4 & 3.6\arr 36.8 & 32.2\arr 77.2 & 75.2\arr 92.6 & 1.44 [1.39, 1.51]\\
-1.6B & 2.853 / 2.782 & 0\arr 10.6 & 10.6\arr 48.6 & 43.6\arr 81.4 & 81.2\arr 94.8 & 1.50 [1.45, 1.56]\\
+162M & 3.124 / 3.091 & 0\arr 0 & 0\arr 0 & 0\arr 9.8 & 0.6\arr 51.8 & 1.02 [0.99, 1.06]\\
+162M, seed 1 & 3.126 / 3.090 & 0\arr 0 & 0\arr 0 & 0\arr 28.2 & 13.0\arr 73.4 & 1.01 [0.97, 1.05]\\
+405M & 2.985 / 2.931 & 0\arr 0 & 0\arr 14.0 & 5.2\arr 55.2 & 33.2\arr 81.4 & 1.26 [1.21, 1.32]\\
+405M, seed 1 & 2.986 / 2.931 & 0\arr 0 & 0.6\arr 14.8 & 25.6\arr 54.4 & 65.8\arr 88.6 & 1.11 [1.07, 1.15]\\
+840M & 2.909 / 2.852 & 0\arr 3.4 & 3.6\arr 36.8 & 32.2\arr 77.2 & 75.2\arr 92.6 & 1.44 [1.39, 1.51]\\
+840M, seed 1 & 2.910 / 2.850 & 0\arr 4.4 & 3.0\arr 43.6 & 23.2\arr 76.8 & 62.0\arr 95.8 & 1.46 [1.40, 1.53]\\
+1.6B & 2.878 / 2.805 & 0\arr 10.6 & 10.6\arr 48.6 & 43.6\arr 81.4 & 81.2\arr 94.8 & 1.50 [1.45, 1.56]\\
 \bottomrule
 \end{tabular}}
-\caption{Equal steps (5{,}000 steps, 2.6B tokens): the numbers behind Figure~\ref{fig:scaling}.}
+\caption{Planted passages at equal steps (5{,}000 steps, 2.6B tokens): the numbers behind Figure~\ref{fig:scaling}.}
 \end{table}
 
 \begin{table}[h!]
 \centering\small
-\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}
+\begin{tabular}{llcc}
 \toprule
-Run (405M) & Val.\ loss & Gap $\Delta$, $f=4$--16 & Verbatim $f=32$ & $f=64$ & $f=128$ & Secrets $f=32$\\
+Size & Comparison & Seed 0 & Seed 1\\
 \midrule
-AdamW, lr $5\times10^{-4}$ & 2.989 & 0.398 & 0\% & 0.8\% & 17.0\% & 48\%\\
-AdamW, lr $1\times10^{-3}$ & \textbf{2.951} & 0.432 & 0\% & 5.2\% & 33.2\% & 58\%\\
-AdamW, lr $2\times10^{-3}$ & 2.964 & 0.398 & 0.6\% & 17.8\% & 64.8\% & 51\%\\
-AdamW, lr $3\times10^{-3}$ & 3.003 & 0.343 & 0\% & 22.6\% & 66.4\% & 28\%\\
-Muon, lr $5\times10^{-4}$ & 2.939 & 0.526 & 14.4\% & 70.0\% & 90.4\% & 59\%\\
-Muon, lr $1\times10^{-3}$ & 2.906 & 0.543 & 14.0\% & 55.2\% & 81.4\% & 67\%\\
-Muon, lr $2\times10^{-3}$ & \textbf{2.895} & 0.508 & 19.6\% & 65.2\% & 90.0\% & 72\%\\
+405M & equal steps (5{,}000) & 1.26 [1.21, 1.32] & 1.11 [1.07, 1.15]\\
+405M & equal steps (4{,}000) & 1.17 [1.13, 1.21] & 1.37 [1.31, 1.45]\\
+405M & Muon 4{,}000 vs AdamW 5{,}000 & 1.67 [1.57, 1.79] & 1.35 [1.29, 1.43]\\
+840M & equal steps (5{,}000) & 1.44 [1.39, 1.51] & 1.46 [1.40, 1.53]\\
+840M & equal steps (3{,}900) & 1.35 [1.30, 1.40] & 1.26 [1.22, 1.30]\\
+840M & Muon 3{,}900 vs AdamW 5{,}000 & 1.50 [1.43, 1.57] & 1.46 [1.40, 1.53]\\
+\bottomrule
+\end{tabular}
+\caption{Planted-passage membership ratio (Muon / AdamW, passages seen 4--16 times) for two seeds.}
+\label{tab:seedratio}
+\end{table}
+
+\begin{table}[h!]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccc}
+\toprule
+405M model (5{,}000 steps) & Held-out loss & Ordinary-text gap & Ratio vs AdamW $10^{-3}$ & Canary gap $f=4$--16 & Verbatim $f=32$ & $f=64$ & $f=128$\\
+\midrule
+AdamW, lr $5\times10^{-4}$ & 3.017 & 0.085 & 0.98 & 0.398 & 0\% & 0.8\% & 17.0\%\\
+AdamW, lr $1\times10^{-3}$ & 2.985 & 0.086 & 1.00 & 0.432 & 0\% & 5.2\% & 33.2\%\\
+AdamW, lr $2\times10^{-3}$ & 3.003 & 0.078 & 0.90 & 0.398 & 0.6\% & 17.8\% & 64.8\%\\
+AdamW, lr $3\times10^{-3}$ & 3.038 & 0.070 & 0.81 & 0.343 & 0\% & 22.6\% & 66.4\%\\
+Muon, lr $5\times10^{-4}$ & 2.964 & 0.103 & 1.19 & 0.526 & 14.4\% & 70.0\% & 90.4\%\\
+Muon, lr $1\times10^{-3}$ & 2.931 & 0.104 & 1.21 & 0.543 & 14.0\% & 55.2\% & 81.4\%\\
+Muon, lr $2\times10^{-3}$ & 2.924 & 0.099 & 1.15 & 0.508 & 19.6\% & 65.2\% & 90.0\%\\
+Muon, $p=0.5$ & 2.970 & 0.092 & 1.07 & 0.438 & 0.8\% & 32.8\% & 76.0\%\\
+Muon, $p=0.25$ & 2.949 & 0.099 & 1.14 & 0.452 & 1.6\% & 16.4\% & 60.2\%\\
+Muon on attention only & 2.962 & 0.090 & 1.04 & 0.447 & 3.2\% & 40.4\% & 77.4\%\\
+Muon on MLP only & 2.944 & 0.096 & 1.12 & 0.504 & 5.4\% & 38.6\% & 73.0\%\\
 \bottomrule
 \end{tabular}}
-\caption{Learning-rate sweep at 405M, 5{,}000 steps.}
+\caption{All 405M models trained on the same 5{,}000 steps. Held-out loss is on 16{,}000 validation windows.}
 \end{table}
 
 \begin{table}[h!]
@@ -412,7 +505,7 @@ Muon on MLP only & 3.588 & 4.6\% & 56.0\% & 17.0\% & 80.0\%\\
 Muon on attention only & 3.549 & 3.8\% & 37.6\% & 19.2\% & 83.8\%\\
 \bottomrule
 \end{tabular}}
-\caption{Mechanism ablations at 70M parameters (2{,}000 steps, equal steps, one seed).}
+\caption{Mechanism ablations at 70M parameters (2{,}000 steps, equal steps, one seed; validation loss from the training log).}
 \end{table}
 
 \begin{thebibliography}{99}\small
