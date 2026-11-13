@@ -129,8 +129,11 @@ if a.resume:
     src = next((s for s in cands if os.path.exists(s)), None)
     if src:
         st = torch.load(src, map_location=dev, weights_only=False)
-        for k in ("opt", "lr", "steps", "batch", "accum", "seq", "n_layer", "d_model", "seed", "spectral_p", "wd", "muon_on"):
-            assert st["args"].get(k, "all" if k == "muon_on" else None) == vars(a)[k], f"resume mismatch on --{k}: {st['args'][k]} vs {vars(a)[k]}"
+        dflt = dict(muon_on="all", spectral_gram=False)  # options that older saved states do not contain
+        for k in ("opt", "lr", "steps", "batch", "accum", "seq", "n_layer", "n_head", "d_model", "seed", "spectral_p",
+                  "spectral_gram", "wd", "muon_on", "warmup_frac", "decay_frac"):
+            old = st["args"].get(k, dflt.get(k))
+            assert old == vars(a)[k], f"resume mismatch on --{k}: {old} vs {vars(a)[k]}"
         model.load_state_dict(st["model"])
         for o, s in zip(opts, st["opts"]):
             o.load_state_dict(s)
