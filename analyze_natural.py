@@ -1,41 +1,48 @@
 """Compare two runs' membership signal on ordinary training text (outputs of eval_natural.py).
-usage: python analyze_natural.py A.npz B.npz
-gap = mean NLL(non-members) - mean NLL(members); bootstrap is paired (same windows for both runs).
-Non-members are val.bin windows and, when present, train.bin windows that neither run trained on."""
-import sys, numpy as np
-from sklearn.metrics import roc_auc_score
-a, b = np.load(sys.argv[1]), np.load(sys.argv[2])
-ka = {tuple(k): i for i, k in enumerate(a["keys"])}; kb = {tuple(k): i for i, k in enumerate(b["keys"])}
-common = sorted(set(ka) & set(kb))
-ia = np.array([ka[k] for k in common]); ib = np.array([kb[k] for k in common])
-ma, mb = a["member_nll"][ia], b["member_nll"][ib]
-st = np.array([k[0] for k in common])
-print(f"A={sys.argv[1]}  B={sys.argv[2]}  common member windows: {len(common)}")
+usage: python analyze_natural.py A.npz B.npz [--boot 2000]
+
+gap = mean NLL(non-members) - mean NLL(members), reported for B and A, with ratio B/A and 95% bootstrap CIs.
+Non-members: val.bin windows and, when both files share them, train.bin windows neither run trained on.
+Non-member windows are the same for both runs, so they are resampled jointly (paired). Member windows are
+paired too when the runs trained on the same windows (same seed and length); otherwise each run's members
+are resampled independently. Rows: all members, then members grouped by when in training they were seen."""
+import argparse
+import numpy as np
+
+ap = argparse.ArgumentParser()
+ap.add_argument("a"); ap.add_argument("b"); ap.add_argument("--boot", type=int, default=2000)
+args = ap.parse_args()
+a, b = np.load(args.a), np.load(args.b)
+paired = a["keys"].shape == b["keys"].shape and (a["keys"] == b["keys"]).all()
+ma, mb = a["member_nll"], b["member_nll"]
+fa, fb = a["keys"][:, 0] / int(a["steps_total"]), b["keys"][:, 0] / int(b["steps_total"])   # position in training, 0..1
 sets = []
 n = min(len(a["nonmember_nll"]), len(b["nonmember_nll"]))
 assert (a["val_offs"][:n] == b["val_offs"][:n]).all()
 sets.append(("val.bin", a["nonmember_nll"][:n], b["nonmember_nll"][:n]))
-if "unseen_nll" in a.files and "unseen_nll" in b.files and len(a["unseen_nll"]) and len(a["unseen_nll"]) == len(b["unseen_nll"]) \
-        and (a["unseen_offs"] == b["unseen_offs"]).all():
-    sets.append(("unseen train", a["unseen_nll"], b["unseen_nll"]))
+if "unseen_nll" in a.files and "unseen_nll" in b.files and len(a["unseen_nll"]) and \
+        len(a["unseen_nll"]) == len(b["unseen_nll"]) and (a["unseen_offs"] == b["unseen_offs"]).all():
+    sets.append(("never-trained-on train.bin", a["unseen_nll"], b["unseen_nll"]))
+print(f"A={args.a}\nB={args.b}\nmembers: A {len(ma)}, B {len(mb)} ({'same windows, paired' if paired else 'different windows, unpaired'})")
 
 
-def stats(sel, na, nb):
-    rng = np.random.default_rng(0); m = np.flatnonzero(sel); out = []; n = len(na)
-    for _ in range(2000):
-        i = rng.choice(m, len(m)); j = rng.choice(n, n)
-        ga, gb = na[j].mean() - ma[i].mean(), nb[j].mean() - mb[i].mean()
-        out.append((gb - ga, gb / ga if ga > 0 else np.nan))
-    out = np.array(out); lo, hi = np.percentile(out[:, 0], [2.5, 97.5]); rlo, rhi = np.nanpercentile(out[:, 1], [2.5, 97.5])
-    ga, gb = na.mean() - ma[m].mean(), nb.mean() - mb[m].mean()
-    auc = [roc_auc_score(np.r_[np.ones(len(m)), np.zeros(n)], -np.r_[x[m], y]) for x, y in ((ma, na), (mb, nb))]
-    return (f"n={len(m):6d} | gap A {ga:+.4f}  B {gb:+.4f}  B-A {gb - ga:+.4f} [{lo:+.4f},{hi:+.4f}]  "
-            f"ratio {gb / ga:.2f} [{rlo:.2f},{rhi:.2f}] | AUC A {auc[0]:.4f} B {auc[1]:.4f}")
+def row(label, sa, sb, na, nb):
+    rng = np.random.default_rng(0); ia, ib = np.flatnonzero(sa), np.flatnonzero(sb); k = len(na); out = []
+    for _ in range(args.boot):
+        j = rng.integers(0, k, k)
+        xa = rng.choice(ia, len(ia)); xb = xa if paired else rng.choice(ib, len(ib))
+        ga, gb = na[j].mean() - ma[xa].mean(), nb[j].mean() - mb[xb].mean()
+        out.append((gb - ga, gb / ga))
+    out = np.array(out); lo, hi = np.percentile(out[:, 0], [2.5, 97.5]); rlo, rhi = np.percentile(out[:, 1], [2.5, 97.5])
+    ga, gb = na.mean() - ma[ia].mean(), nb.mean() - mb[ib].mean()
+    print(f"  {label:22s} n={len(ia):6d}/{len(ib):6d} | gap A {ga:.4f}  B {gb:.4f} | B-A {gb - ga:+.4f} [{lo:+.4f},{hi:+.4f}] | "
+          f"ratio {gb / ga:.3f} [{rlo:.3f},{rhi:.3f}]")
 
 
-q = np.quantile(st, [0.5, 0.8])
 for name, na, nb in sets:
-    print(f"-- non-members: {name} ({len(na)} windows; mean NLL A {na.mean():.4f}, B {nb.mean():.4f})")
-    print("all steps      ", stats(np.ones(len(st), bool), na, nb))
-    print("first half     ", stats(st < q[0], na, nb)); print("50-80% of run  ", stats((st >= q[0]) & (st < q[1]), na, nb))
-    print("last 20%       ", stats(st >= q[1], na, nb))
+    d = nb - na
+    print(f"-- non-members: {name}, {len(na)} windows; held-out loss A {na.mean():.4f}, B {nb.mean():.4f} "
+          f"(B-A {d.mean():+.4f} +- {1.96 * d.std() / np.sqrt(len(d)):.4f})")
+    row("all training text", np.ones(len(ma), bool), np.ones(len(mb), bool), na, nb)
+    for lab, lo_, hi_ in (("first half of run", 0, .5), ("50-80% of run", .5, .8), ("last 20% of run", .8, 1.01)):
+        row(lab, (fa >= lo_) & (fa < hi_), (fb >= lo_) & (fb < hi_), na, nb)

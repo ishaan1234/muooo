@@ -1,0 +1,1 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_s4000/ckpt_4000.pt: 27995 member windows, mean NLL 2.9454; non-members 3.0269; gap +0.0815; unseen train windows 16000, NLL 3.0230, gap +0.0776

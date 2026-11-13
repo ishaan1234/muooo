@@ -1,0 +1,1 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf1600/ckpt_5000.pt: 36006 member windows, mean NLL 2.6010; non-members 2.8048; gap +0.2038; unseen train windows 16000, NLL 2.7989, gap +0.1979

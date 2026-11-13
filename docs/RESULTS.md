@@ -326,6 +326,52 @@ AdamW is trained for 7,000 steps (405M) or 7,200 steps (840M) with all canary in
 - AdamW's own canary gap rises from 0.432 to 0.533 (405M) and 0.580 to 0.766 (840M) relative to its 5,000-step run. Here AdamW's canaries are all inserted into a model that already has 2,000–2,200 steps of training, whereas Muon's are inserted from step 0.
 - So the two ways of matching loss bracket the canary MIA ratio: 1.35–1.67 (405M) and 1.46–1.50 (840M) when Muon is shortened; 1.02 and 1.09 when AdamW is lengthened with late insertions. Ordinary training text does not have this insertion-timing issue; its matched-loss comparison is round 4.
 
+## Round 4: large-sample ordinary-text test, with matched loss (UF B200, evaluation only)
+Every finished run is re-scored on about 36,000 training windows it actually saw (8 per training step), 16,000 `val.bin` windows, and 16,000 `train.bin` windows that no training window of the run touched (same file as the members). Gap = mean NLL(non-members) − mean NLL(members). Held-out loss below is the mean NLL on the 16,000 `val.bin` windows; it replaces the 32-window validation loss of the training logs, which is too noisy to call two runs matched (it differs from this estimate by up to 0.012 between runs).
+
+**Equal steps** (identical windows for both runs; paired bootstrap):
+
+| Size | Held-out loss AdamW / Muon | Gap AdamW → Muon (val non-members) | Ratio | Ratio, never-trained-on train non-members |
+|---|---|---|---|---|
+| 162M | 3.124 / 3.091 | 0.059 → 0.063 | 1.08 [1.07, 1.10] | 1.09 [1.08, 1.10] |
+| 162M, seed 1 | 3.126 / 3.090 | 0.058 → 0.063 | 1.10 [1.08, 1.11] | 1.11 [1.10, 1.13] |
+| 405M | 2.985 / 2.931 | 0.086 → 0.104 | **1.21 [1.19, 1.23]** | 1.21 [1.19, 1.23] |
+| 405M, seed 1 | 2.986 / 2.931 | 0.086 → 0.105 | **1.22 [1.20, 1.24]** | 1.21 [1.20, 1.23] |
+| 840M | 2.909 / 2.852 | 0.115 → 0.148 | **1.29 [1.27, 1.31]** | 1.31 [1.29, 1.33] |
+| 840M, seed 1 | 2.910 / 2.850 | 0.115 → 0.149 | **1.30 [1.28, 1.32]** | 1.31 [1.29, 1.33] |
+| 1.6B | 2.878 / 2.805 | 0.142 → 0.204 | **1.43 [1.41, 1.46]** | 1.45 [1.43, 1.48] |
+| 405M, 15,000 steps | 2.823 / 2.788 | 0.101 → 0.112 | 1.11 [1.10, 1.12] | 1.11 [1.10, 1.12] |
+
+- The two non-member sets agree (their mean loss differs by about 0.005), so the gap is not a distribution difference between `val.bin` and `train.bin`.
+- Loss-threshold AUC, all training text: 0.546 → 0.550 (162M), 0.569 → 0.583 (405M), 0.592 → 0.617 (840M), 0.613 → 0.657 (1.6B). For text from the last 20% of training: 0.589 → 0.596, 0.624 → 0.646, 0.658 → 0.694, 0.688 → 0.745. The attack is weak in absolute terms (true-positive rate at 1% false positives is 2–3%).
+
+**Matched loss, two designs** (members differ between runs, so member windows are resampled independently; non-members are shared):
+
+| Size | Design | Held-out loss AdamW / Muon | Gap AdamW → Muon | Ratio [95% CI] |
+|---|---|---|---|---|
+| 162M | Muon shortened (4,250 vs 5,000) | 3.124 / 3.114 | 0.059 → 0.063 | 1.08 [0.97, 1.18] |
+| 405M | Muon shortened (4,000 vs 5,000) | 2.985 / 2.970 | 0.086 → 0.102 | **1.18 [1.11, 1.26]** |
+| 405M, seed 1 | Muon shortened | 2.986 / 2.970 | 0.086 → 0.105 | **1.22 [1.15, 1.31]** |
+| 405M | AdamW lengthened (7,000 vs 5,000) | 2.927 / 2.931 | 0.085 → 0.104 | **1.23 [1.17, 1.31]** |
+| 840M | Muon shortened (3,900 vs 5,000) | 2.909 / 2.897 | 0.115 → 0.145 | **1.27 [1.21, 1.33]** |
+| 840M, seed 1 | Muon shortened | 2.910 / 2.895 | 0.115 → 0.146 | **1.28 [1.22, 1.34]** |
+| 840M | AdamW lengthened (7,200 vs 5,000) | 2.847 / 2.852 | 0.119 → 0.148 | **1.24 [1.20, 1.30]** |
+| 1.6B | Muon shortened (3,600 vs 5,000) | 2.878 / 2.867 | 0.142 → 0.194 | **1.36 [1.31, 1.42]** |
+
+- In the "Muon shortened" pairs Muon's held-out loss is still 0.012–0.016 lower than AdamW's; in the "AdamW lengthened" pairs AdamW's is 0.005 lower. The two designs bracket exact matching from both sides and give the same answer: about 1.2× at 405M, 1.25× at 840M, 1.36× at 1.6B. At 162M the difference is not significant.
+- **Where the excess is.** Grouping members by how long before the end of training they were seen, AdamW → Muon:
+
+| Pair | 0–500 steps before end | 500–1,000 | 1,000–2,000 | 2,000–3,600 |
+|---|---|---|---|---|
+| 405M, AdamW lengthened | 0.132 → 0.164 (1.25) | 0.157 → 0.207 (1.32) | 0.134 → 0.134 (1.00) | 0.081 → 0.076 (0.94) |
+| 840M, AdamW lengthened | 0.156 → 0.216 (1.38) | 0.222 → 0.290 (1.30) | 0.187 → 0.194 (1.04) | 0.122 → 0.112 (0.92) |
+| 405M, Muon shortened | 0.143 → 0.167 (1.17) | 0.171 → 0.193 (1.13) | 0.111 → 0.111 (1.01) | 0.062 → 0.065 (1.04) |
+| 840M, Muon shortened | 0.178 → 0.226 (1.27) | 0.223 → 0.268 (1.20) | 0.149 → 0.161 (1.08) | 0.085 → 0.089 (1.05) |
+| 1.6B, Muon shortened | 0.211 → 0.288 (1.37) | 0.273 → 0.343 (1.26) | 0.189 → 0.207 (1.09) | 0.109 → 0.109 (1.00) |
+
+  At matched loss the extra membership signal is in text seen during the last ~1,000 steps (the learning-rate decay phase and just before it). For text seen earlier the two optimizers are about equal. At equal steps (Muon at lower loss) Muon's gap is larger at every age (405M: 1.24 for the first half of training, 1.19 for the last 20%; 1.6B: 1.50 and 1.37).
+- **405M models with identical training windows** (5,000 steps), ratio to AdamW lr 1e-3: AdamW lr 5e-4 0.98, 2e-3 0.90, 3e-3 0.81; Muon S^0.5 1.07, S^0.25 1.14, attention-only 1.04, MLP-only 1.12; Muon lr 5e-4 1.19, 1e-3 1.21, 2e-3 1.15. Muon lr 5e-4 vs S^0.5 (held-out loss 2.964 vs 2.970): 1.11 [1.10, 1.12].
+
 ## Takeaway (6L-512, 70M parameters)
 - **Membership inference.** At equal data and steps, Muon's loss gap on repeated canaries (f = 4–16) is 1.12–1.15× AdamW's. This holds for seeds 0, 1 and 2 and both canary sets (seed 0 of the high-frequency set gave 1.06), for lr 2e-3 and 4e-3, and at every run length. At matched loss it is 1.23× (default set) and 1.37× (high-frequency set).
 - **Extraction.** Once canaries are repeated enough to be learned, Muon leaks far more. At f = 32, secret extraction goes from 3–5% to 32–41%. At f = 64, verbatim passage extraction goes from 9–18% to 54–61%. This holds across two seeds and at matched loss (81% vs 9%). Shortening AdamW's run lowers its extraction at 70M, so the density effect does not explain the gap there (at 162M it raises it; see the 162M density control).
