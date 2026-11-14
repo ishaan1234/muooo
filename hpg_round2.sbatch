@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round 2: matched-loss + density controls at 405M/840M/1.6B, LR robustness at 405M, longer (8B-token) training at 405M.
+# Matched-loss and equal-length runs at 405M/840M/1.6B, learning-rate sweep at 405M, 15,000-step runs at 405M.
 #   sbatch code/hpg_round2.sbatch          (from /blue/gaitor_club/$USER/muonmem)
 # Re-submitting the same command resumes unfinished runs; finished runs exit immediately.
 # 4 CPU / 30G per task so 8 concurrent tasks fit the group QoS (cpu=32, gpu=8, mem=250G).

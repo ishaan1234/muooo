@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round 4 (evaluation only, no training): large-sample membership test on ordinary training text
+# Evaluation only: large-sample membership test on ordinary training text
 # for every finished run, so runs of different length can be compared at matched loss.
 #   sbatch code/hpg_round4.sbatch          (from /blue/gaitor_club/$USER/muonmem)
 #SBATCH --job-name=muonmem4
@@ -36,4 +36,4 @@ for d in "$R"/*/; do d=${d%/}; i=$((i+1))
   tail -n 1 "$d/natural_big.log"
 done
 bash "$ROOT/code/push_results.sh" "r4 natural eval $SLURM_ARRAY_TASK_ID" || echo "!! upload failed (results are still on disk)"
-echo "FINISHED round 4 task $SLURM_ARRAY_TASK_ID"
+echo "FINISHED evaluation task $SLURM_ARRAY_TASK_ID"

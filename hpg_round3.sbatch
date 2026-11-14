@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round 3: second seeds at 405M/840M, equal-density matched loss (AdamW trained longer), mechanism at 405M,
+# Second seeds at 405M/840M, AdamW trained longer to Muon's loss, partial-orthogonalization runs at 405M,
 # and a membership test on ordinary training text for every finished run.
 #   sbatch code/hpg_round3.sbatch          (from /blue/gaitor_club/$USER/muonmem)
 # Re-submitting the same command resumes unfinished runs; finished runs exit immediately.

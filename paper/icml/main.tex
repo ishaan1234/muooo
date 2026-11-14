@@ -356,6 +356,6 @@ Membership ratios computed on planted passages are sensitive to when and how den
 
 \section{Smaller Models}
 \label{app:small}
-At 70M parameters (6 layers, width 512; 0.52B tokens; three seeds) Muon's canary membership ratio is 1.12--1.14, and 1.23 at matched loss. Verbatim extraction of passages seen 64 times rises from 8.6\% (AdamW) to 60.8\% (Muon); partial flattening gives 6.0\% ($p=\tfrac12$) and 23.0\% ($p=\tfrac14$); Muon on only the MLP or only the attention matrices gives 17.0\% and 19.2\%. An exact-SVD implementation of Muon matches Newton--Schulz (ratio 1.00 [0.97, 1.02]). At 104M parameters (8 layers, width 640), extraction of passages seen 32 times rises from 0.4\% to 32.6\% (162 passages extracted by Muon only, 1 by AdamW only), and secret extraction at 16 insertions from 2.6\% to 25.4\%.
+At 70M parameters (6 layers, width 512; 0.52B tokens; three seeds) Muon's canary membership ratio is 1.12--1.14, and 1.23 with the Muon run shortened to AdamW's loss. Verbatim extraction of passages seen 64 times rises from 8.6\% (AdamW) to 60.8\% (Muon); partial flattening gives 6.0\% ($p=\tfrac12$) and 23.0\% ($p=\tfrac14$); Muon on only the MLP or only the attention matrices gives 17.0\% and 19.2\%. An exact-SVD implementation of Muon matches Newton--Schulz (ratio 1.00 [0.97, 1.02]). At 104M parameters (8 layers, width 640), extraction of passages seen 32 times rises from 0.4\% to 32.6\% (162 passages extracted by Muon only, 1 by AdamW only), and secret extraction at 16 insertions from 2.6\% to 25.4\%.
 
 \end{document}
