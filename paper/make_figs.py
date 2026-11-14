@@ -1,5 +1,6 @@
 """Figures for the ICML paper. Every number is computed by the analysis scripts from results/hpg
 (analyze_natural.py, analyze_trajectory.py, analyze_extraction.py, analyze_pair.py); see docs/RESULTS.md."""
+import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -15,6 +16,7 @@ plt.rcParams.update({
     "grid.color": GRID, "grid.linewidth": 0.5, "axes.axisbelow": True, "legend.frameon": False,
     "pdf.fonttype": 42, "axes.titlepad": 4, "axes.titleweight": "bold"})
 TW, CW = 6.75, 3.25
+os.makedirs("figs", exist_ok=True)
 
 
 def tag(ax, s):
