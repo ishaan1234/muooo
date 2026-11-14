@@ -9,3 +9,5 @@ env/
 *.aux
 *.log
 *.out
+*.bbl
+*.blg
