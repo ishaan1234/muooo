@@ -187,7 +187,7 @@ Muon reaches lower loss than AdamW, and a better model could simply keep more. \
 \Cref{fig:matched}d locates the excess. At exactly matched loss, text seen in the last 500 steps carries 1.12\x{} (405M), 1.19\x{} (840M) and 1.25\x{} (1.6B) the AdamW signal, and up to 1.33\x{} across matched checkpoints; text seen 500--1{,}000 steps earlier carries up to 1.23\x{}. Older text converges. Over all text of the last 2{,}000--2{,}500 steps the matched ratio is 1.07--1.17. The other two matching designs agree: shortening Muon gives 1.05--1.08 (405M), 1.12--1.13 (840M) and 1.15 (1.6B) over text of equal age, lengthening AdamW gives 1.06 at 405M and 840M, and both concentrate the excess on recent text (\cref{app:tables}). Muon is not merely a better model that also remembers more: \emph{at the same quality, it holds on to more of what it has just seen.}
 
 \begin{table}[t]
-\caption{Membership signal on training text at matched held-out loss, three designs, over text of equal age. Last column: text seen in the 500 steps before the checkpoint (constant LR, all matched checkpoints).}
+\caption{Membership signal on training text at matched held-out loss, three designs, over text of equal age. Last column: text seen in the 500 steps before the checkpoint (constant LR, all matched checkpoints). The AdamW-lengthened design was run at 405M and 840M.}
 \label{tab:matched}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.8pt}
