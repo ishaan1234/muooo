@@ -65,22 +65,23 @@ fig.tight_layout(w_pad=0.8); fig.savefig("figs/mechanism.pdf"); plt.close(fig)
 # Fig: ordinary training text
 fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.55), gridspec_kw={"width_ratios": [1.15, 1, 1.2]})
 ax = axs[0]; sizes = ["162M", "405M", "840M", "1.6B"]
-series = [("same steps", INK, "o", True, -0.24, [(0, 1.08, 1.07, 1.10), (1, 1.21, 1.19, 1.23), (2, 1.29, 1.27, 1.31), (3, 1.43, 1.41, 1.46)]),
-          ("same steps, seed 1", INK, "o", False, -0.12, [(0, 1.10, 1.08, 1.11), (1, 1.22, 1.20, 1.24), (2, 1.30, 1.28, 1.32)]),
-          ("same loss: Muon shortened", "#8a8983", "D", True, 0.04, [(0, 1.08, 0.97, 1.18), (1, 1.18, 1.11, 1.26), (2, 1.27, 1.21, 1.33), (3, 1.36, 1.31, 1.42)]),
-          ("same, seed 1", "#8a8983", "D", False, 0.16, [(1, 1.22, 1.15, 1.31), (2, 1.28, 1.22, 1.34)]),
-          ("same loss: AdamW lengthened", "#8a8983", "^", True, 0.28, [(1, 1.23, 1.17, 1.31), (2, 1.24, 1.20, 1.30)])]
+series = [("same steps", INK, "o", True, -0.27, [(0, 1.08, 1.07, 1.10), (1, 1.21, 1.19, 1.23), (2, 1.29, 1.27, 1.31), (3, 1.43, 1.41, 1.46)]),
+          ("same steps, seed 1", INK, "o", False, -0.16, [(0, 1.10, 1.08, 1.11), (1, 1.22, 1.20, 1.24), (2, 1.30, 1.28, 1.32), (3, 1.40, 1.38, 1.42)]),
+          ("same loss: Muon shortened", "#8a8983", "D", True, -0.02, [(0, 0.99, 0.90, 1.09), (1, 1.05, 0.99, 1.12), (2, 1.12, 1.06, 1.17), (3, 1.15, 1.11, 1.20)]),
+          ("same, seed 1", "#8a8983", "D", False, 0.08, [(1, 1.08, 1.02, 1.16), (2, 1.13, 1.08, 1.18)]),
+          ("same loss: AdamW lengthened", "#8a8983", "^", True, 0.18, [(1, 1.06, 1.00, 1.12), (2, 1.06, 1.01, 1.09)]),
+          ("same loss: constant rate, exact", M, "s", True, 0.29, [(1, 1.10, 1.06, 1.15), (2, 1.14, 1.10, 1.18), (3, 1.13, 1.10, 1.16)])]
 for lab, c, mk, filled, off, d in series:
     ax.errorbar([v[0] + off for v in d], [v[1] for v in d], yerr=[[v[1] - v[2] for v in d], [v[3] - v[1] for v in d]], fmt=mk,
                 color=c, mfc=c if filled else "white", ms=4.5, lw=1.2, capsize=2, label=lab)
-ax.axhline(1, color=MUTE, lw=0.8, ls=(0, (3, 2))); ax.set_xticks(range(4)); ax.set_xticklabels(sizes); ax.set_ylim(0.9, 2.05)
+ax.axhline(1, color=MUTE, lw=0.8, ls=(0, (3, 2))); ax.set_xticks(range(4)); ax.set_xticklabels(sizes); ax.set_ylim(0.85, 2.05)
 ax.set_title("ordinary training text"); ax.set_ylabel("membership signal,\nMuon ÷ AdamW")
-ax.legend(loc="upper left", fontsize=6.6, handletextpad=0.2, labelspacing=0.2, borderaxespad=0.1)
-ax = axs[1]; ages = ["0–500", "500–\n1,000", "1,000–\n2,000", "2,000–\n3,600"]
-ax.plot(range(4), [0.156, 0.222, 0.187, 0.122], color=A, lw=2, marker="o", ms=5, label="AdamW")
-ax.plot(range(4), [0.216, 0.290, 0.194, 0.112], color=M, lw=2, marker="s", ms=5, label="Muon")
-ax.set_xticks(range(4)); ax.set_xticklabels(ages, fontsize=7.5); ax.set_ylim(0, 0.32); ax.set_xlabel("steps before the end of training")
-ax.set_title("840M at the same loss"); ax.set_ylabel("membership signal (loss gap)"); ax.legend(loc="lower left")
+ax.legend(loc="upper left", fontsize=6.2, handletextpad=0.2, labelspacing=0.15, borderaxespad=0.1)
+ax = axs[1]; ages = ["0–500", "500–\n1,000", "1,000–\n2,000", "2,000–\n2,500"]
+ax.plot(range(4), [0.2610, 0.1463, 0.1135, 0.0918], color=A, lw=2, marker="o", ms=5, label="AdamW")
+ax.plot(range(4), [0.3099, 0.1802, 0.1236, 0.0929], color=M, lw=2, marker="s", ms=5, label="Muon")
+ax.set_xticks(range(4)); ax.set_xticklabels(ages, fontsize=7.5); ax.set_ylim(0, 0.34); ax.set_xlabel("steps before the checkpoint")
+ax.set_title("840M, same loss, constant rate"); ax.set_ylabel("membership signal (loss gap)"); ax.legend(loc="lower left")
 ax = axs[2]
 pts = [("AdamW", A, "o", True, [("lr 5e-4", 3.017, 0.0846, (4, 4)), ("lr 1e-3", 2.985, 0.0864, (4, -9)), ("lr 2e-3", 3.003, 0.0781, (4, -3)), ("lr 3e-3", 3.038, 0.0700, (-32, -3))]),
        ("Muon", M, "s", True, [("lr 5e-4", 2.964, 0.1026, (4, 3)), ("lr 1e-3", 2.931, 0.1043, (-4, 5)), ("lr 2e-3", 2.924, 0.0990, (-31, -3))]),

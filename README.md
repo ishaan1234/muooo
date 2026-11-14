@@ -10,8 +10,8 @@ Controlled pretraining experiments comparing the **Muon** optimizer with **AdamW
 Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Main findings
-- **Ordinary training text (no planted passages).** The membership signal, how much lower a model's loss is on text it trained on than on text it never saw, is larger under Muon and grows with model size. Muon / AdamW ratio at equal steps: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B). A second seed gives 1.10, 1.22, 1.30.
-- **At matched held-out loss** the ratio is still about 1.2 (405M), 1.25 (840M) and 1.36 (1.6B). Two ways of matching agree: shortening the Muon run (Muon still 0.012–0.016 lower in loss) and lengthening the AdamW run (AdamW 0.005 lower). The excess comes from text seen in the last ~1,000 steps of training; for older text the optimizers are equal at matched loss.
+- **Ordinary training text (no planted passages).** The membership signal, how much lower a model's loss is on text it trained on than on text it never saw, is larger under Muon and grows with model size. Muon / AdamW ratio at equal steps: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B). A second seed gives 1.10, 1.22, 1.30, 1.40; a constant learning rate gives 1.19, 1.27, 1.40 (405M–1.6B).
+- **At matched held-out loss** a smaller excess remains: 1.05–1.10 (405M), 1.06–1.14 (840M), 1.13–1.15 (1.6B), none at 162M. Three designs agree: shortening the Muon run, lengthening the AdamW run, and exact interpolation along constant-learning-rate runs. The excess is concentrated in text seen in the last 500–1,000 steps (1.1–1.4×), also without a decay phase; older text is about equal. Runs of different length are compared over text of the same age.
 - **Planted passages.** Muon-trained models reproduce inserted passages word for word far more often, in every comparison and both seeds. Equal steps, same 2.6B tokens, AdamW → Muon:
 
 | Model | Seen 16× | 32× | 64× | 128× |
@@ -22,13 +22,13 @@ Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 | 1.6B | 0% → 10.6% | 10.6% → 48.6% | 43.6% → 81.4% | 81.2% → 94.8% |
 
 - **Controls.** The gap survives a learning-rate sweep at 405M (every Muon run above every AdamW run; 1e-3 is AdamW's loss-optimal rate) and 3× longer training (ordinary-text ratio 1.11).
-- **Mechanism.** Leakage rises as the update spectrum is flattened (update ∝ U S^p Vᵀ): on ordinary text at 405M, 1.07 (S^0.5), 1.14 (S^0.25), 1.21 (Muon). Two 405M models with the same held-out loss and identical training windows differ by 1.11× (fully vs half flattened). Exact-SVD orthogonalization matches Newton-Schulz (70M).
+- **Mechanism.** Leakage rises as the update spectrum is flattened (update ∝ U S^p Vᵀ): on ordinary text at 405M, 1.07 / 1.06 (S^0.5), 1.14 / 1.15 (S^0.25), 1.21 / 1.22 (Muon) in two seeds. Two 405M models with the same held-out loss and identical training windows differ by 1.11 / 1.12× (fully vs half flattened). Exact-SVD orthogonalization matches Newton-Schulz (70M).
 - **What is not robust.**
   - The membership ratio measured on planted passages depends on the matching design: 1.35–1.67 with Muon shortened, 1.02–1.09 with AdamW lengthened and late insertions.
   - AdamW's memorization of planted passages varies widely between seeds (405M, passages seen 128×: 33% and 66% extracted), so single-run differences between run lengths cannot be attributed to insertion density.
 - **Where it does not hold.** At 162M the effect is small (1.08–1.10 at equal steps, not significant at matched loss). For heavily repeated passages at 1.6B both optimizers saturate.
 
-Caveats: one seed at 1.6B and for the ablations; loss matching is approximate; the loss-threshold attack is weak in absolute terms (AUC 0.55–0.66); 840M and 1.6B models see only 2.6B tokens. Details and all tables: `docs/RESULTS.md`. The pipeline is checked end to end by `python tests/audit.py`.
+Caveats: one seed for the learning-rate sweep, long run, AdamW-lengthened and constant-rate runs; the loss-threshold attack is weak in absolute terms (AUC 0.55–0.66); 840M and 1.6B models see only 2.6B tokens. Details and all tables: `docs/RESULTS.md`. The pipeline is checked end to end by `python tests/audit.py`.
 
 ## Repository layout
 | Path | Contents |
@@ -37,13 +37,13 @@ Caveats: one seed at 1.6B and for the ablations; loss matching is approximate; t
 | `canaries.py` | Builds natural-passage and secret canaries from held-out text, with insertion schedules (`--freqs`). |
 | `train.py` / `train_tpu.py` | GPU (CUDA/CPU) and TPU (PyTorch/XLA) trainers. Batches are deterministic, so different optimizers see byte-identical data. Resumable; `--chunk` splits compute without changing the data. |
 | `eval_mem.py` | MIA scores, secret exposure, greedy extraction; per-canary outputs (`per_canary.npz`). |
-| `eval_natural.py`, `analyze_natural.py` | Membership test on ordinary training text (members recomputed from the deterministic batch order). |
+| `eval_natural.py`, `analyze_natural.py`, `analyze_trajectory.py` | Membership test on ordinary training text (members recomputed from the deterministic batch order). |
 | `tests/audit.py` | End-to-end checks of the pipeline on a tiny synthetic problem. |
 | `analyze_pair.py`, `analyze_extraction.py` | Paired bootstrap comparisons between two runs. |
 | `prepare_data.py` | Tokenizes FineWeb-Edu (sample-10BT) into uint16 `train/val/heldout.bin`. |
 | `kaggle_driver.py` | Chains resumable Kaggle sessions (2× T4 pairs; TPU v5e-8). |
 | `modal_app.py` | Modal H100 launcher (162M runs in `docs/EXPERIMENT_REPORT_124M.md`). |
-| `hpg_run.sh`, `hpg_scale.sbatch`, `hpg_round2.sbatch`, `hpg_round3.sbatch`, `hpg_round4.sbatch`, `push_results.sh` | SLURM (B200) scripts used for the 162M–1.6B runs; results auto-upload to Kaggle. |
+| `hpg_run.sh`, `hpg_scale.sbatch`, `hpg_round2.sbatch`, `hpg_round3.sbatch`, `hpg_round4.sbatch`, `hpg_final.sbatch`, `push_results.sh` | SLURM (B200) scripts used for the 162M–1.6B runs; results auto-upload to Kaggle. |
 | `results/` | All run outputs: `train_log.json`, `mem_final.json`, `per_canary.npz`, logs. `results/hpg/` holds the 162M–1.6B runs, including round 2. |
 | `logs/` | Launcher and driver logs. |
 | `docs/` | `RESULTS.md` (all tables), `PROPOSAL.md`, `EXPERIMENT_REPORT_124M.md` (Modal 162M runs). |

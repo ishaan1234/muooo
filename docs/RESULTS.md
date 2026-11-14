@@ -345,20 +345,19 @@ Every finished run is re-scored on about 36,000 training windows it actually saw
 - The two non-member sets agree (their mean loss differs by about 0.005), so the gap is not a distribution difference between `val.bin` and `train.bin`.
 - Loss-threshold AUC, all training text: 0.546 → 0.550 (162M), 0.569 → 0.583 (405M), 0.592 → 0.617 (840M), 0.613 → 0.657 (1.6B). For text from the last 20% of training: 0.589 → 0.596, 0.624 → 0.646, 0.658 → 0.694, 0.688 → 0.745. The attack is weak in absolute terms (true-positive rate at 1% false positives is 2–3%).
 
-**Matched loss, two designs** (members differ between runs, so member windows are resampled independently; non-members are shared):
+**Matched loss, two designs.** Members differ between runs, so member windows are resampled independently; non-members are shared. The membership signal depends strongly on how long ago text was seen, and the longer run of a pair contains older text, so the two runs are compared over text of the same age (steps before the end of training), up to the shorter run's length. (Averaging over all of each run's training text mixes different ages and gives larger ratios: 1.08, 1.18 / 1.22, 1.23, 1.27 / 1.28, 1.24 and 1.36 for the rows below.)
 
-| Size | Design | Held-out loss AdamW / Muon | Gap AdamW → Muon | Ratio [95% CI] |
+| Size | Design | Held-out loss AdamW / Muon | Gap AdamW → Muon, same ages | Ratio [95% CI] |
 |---|---|---|---|---|
-| 162M | Muon shortened (4,250 vs 5,000) | 3.124 / 3.114 | 0.059 → 0.063 | 1.08 [0.97, 1.18] |
-| 405M | Muon shortened (4,000 vs 5,000) | 2.985 / 2.970 | 0.086 → 0.102 | **1.18 [1.11, 1.26]** |
-| 405M, seed 1 | Muon shortened | 2.986 / 2.970 | 0.086 → 0.105 | **1.22 [1.15, 1.31]** |
-| 405M | AdamW lengthened (7,000 vs 5,000) | 2.927 / 2.931 | 0.085 → 0.104 | **1.23 [1.17, 1.31]** |
-| 840M | Muon shortened (3,900 vs 5,000) | 2.909 / 2.897 | 0.115 → 0.145 | **1.27 [1.21, 1.33]** |
-| 840M, seed 1 | Muon shortened | 2.910 / 2.895 | 0.115 → 0.146 | **1.28 [1.22, 1.34]** |
-| 840M | AdamW lengthened (7,200 vs 5,000) | 2.847 / 2.852 | 0.119 → 0.148 | **1.24 [1.20, 1.30]** |
-| 1.6B | Muon shortened (3,600 vs 5,000) | 2.878 / 2.867 | 0.142 → 0.194 | **1.36 [1.31, 1.42]** |
+| 162M | Muon shortened (4,250 vs 5,000) | 3.124 / 3.114 | 0.064 → 0.063 | 0.99 [0.90, 1.09] |
+| 405M | Muon shortened (4,000 vs 5,000) | 2.985 / 2.970 | 0.097 → 0.102 | 1.05 [0.99, 1.12] |
+| 405M, seed 1 | Muon shortened | 2.986 / 2.970 | 0.097 → 0.105 | **1.08 [1.02, 1.16]** |
+| 405M | AdamW lengthened (7,000 vs 5,000) | 2.927 / 2.931 | 0.099 → 0.104 | 1.06 [1.00, 1.12] |
+| 840M | Muon shortened (3,900 vs 5,000) | 2.909 / 2.897 | 0.130 → 0.145 | **1.12 [1.06, 1.17]** |
+| 840M, seed 1 | Muon shortened | 2.910 / 2.895 | 0.130 → 0.146 | **1.13 [1.08, 1.18]** |
+| 840M | AdamW lengthened (7,200 vs 5,000) | 2.847 / 2.852 | 0.140 → 0.148 | **1.06 [1.01, 1.09]** |
+| 1.6B | Muon shortened (3,600 vs 5,000) | 2.878 / 2.867 | 0.168 → 0.194 | **1.15 [1.11, 1.20]** |
 
-- In the "Muon shortened" pairs Muon's held-out loss is still 0.012–0.016 lower than AdamW's; in the "AdamW lengthened" pairs AdamW's is 0.005 lower. The two designs bracket exact matching from both sides and give the same answer: about 1.2× at 405M, 1.25× at 840M, 1.36× at 1.6B. At 162M the difference is not significant.
 - **Where the excess is.** Grouping members by how long before the end of training they were seen, AdamW → Muon:
 
 | Pair | 0–500 steps before end | 500–1,000 | 1,000–2,000 | 2,000–3,600 |
@@ -371,6 +370,43 @@ Every finished run is re-scored on about 36,000 training windows it actually saw
 
   At matched loss the extra membership signal is in text seen during the last ~1,000 steps (the learning-rate decay phase and just before it). For text seen earlier the two optimizers are about equal. At equal steps (Muon at lower loss) Muon's gap is larger at every age (405M: 1.24 for the first half of training, 1.19 for the last 20%; 1.6B: 1.50 and 1.37).
 - **405M models with identical training windows** (5,000 steps), ratio to AdamW lr 1e-3: AdamW lr 5e-4 0.98, 2e-3 0.90, 3e-3 0.81; Muon S^0.5 1.07, S^0.25 1.14, attention-only 1.04, MLP-only 1.12; Muon lr 5e-4 1.19, 1e-3 1.21, 2e-3 1.15. Muon lr 5e-4 vs S^0.5 (held-out loss 2.964 vs 2.970): 1.11 [1.10, 1.12].
+
+## Final round: constant learning rate, 1.6B second seed, ablation seeds (UF B200)
+
+### Constant learning rate, scored every 500 steps (exact matched loss)
+AdamW and Muon trained with a constant learning rate (2% warmup, no decay) at 405M (6,500 steps), 840M (6,500) and 1.6B (5,000), each checkpoint scored on ~36,000–72,000 member windows and the same 16,000 held-out windows. With no decay, a checkpoint at step s is the end state of an s-step run. For each Muon checkpoint, AdamW's (held-out loss, gap) curve is interpolated to exactly Muon's loss, and gaps are compared for text of the same age (steps before the checkpoint), up to the earliest checkpoint (2,500 steps; 2,000 at 1.6B). `python analyze_trajectory.py runs/adamw_hf405_const runs/muon_hf405_const`.
+
+| Size | Muon checkpoint (loss) ≈ AdamW step | Age 0–500 | 500–1,000 | 1,000–2,000 | 2,000–2,500 | All ages ≤ 2,500 |
+|---|---|---|---|---|---|---|
+| 405M | 2,500 (3.156) ≈ 3,437 | 1.26 [1.20, 1.34] | 0.99 | 0.89 | 0.88 | 1.07 [1.01, 1.13] |
+| 405M | 3,500 (3.090) ≈ 4,819 | 1.17 [1.12, 1.23] | 1.10 | 1.07 | 0.92 | 1.10 [1.05, 1.15] |
+| 405M | 4,500 (3.048) ≈ 6,266 | 1.12 [1.07, 1.17] | 1.21 [1.12, 1.33] | 1.07 | 0.96 | 1.10 [1.06, 1.15] |
+| 840M | 2,500 (3.079) ≈ 3,535 | 1.32 [1.25, 1.38] | 1.07 | 0.94 | 0.85 | 1.11 [1.06, 1.16] |
+| 840M | 3,500 (3.007) ≈ 5,009 | 1.19 [1.14, 1.24] | 1.14 | 1.09 | 0.90 | 1.11 [1.08, 1.15] |
+| 840M | 4,500 (2.964) ≈ 6,354 | 1.19 [1.14, 1.23] | 1.23 [1.16, 1.31] | 1.09 | 1.01 | 1.14 [1.10, 1.18] |
+| 1.6B | 2,000 (3.088) ≈ 3,102 | 1.27 [1.23, 1.32] | 1.13 | 0.76 | — | 1.08 [1.04, 1.12] |
+| 1.6B | 2,500 (3.032) ≈ 3,838 | 1.33 [1.29, 1.37] | 1.14 | 0.98 | — | 1.17 [1.13, 1.21] |
+| 1.6B | 3,000 (2.988) ≈ 4,605 | 1.25 [1.21, 1.29] | 1.09 | 1.01 | — | 1.13 [1.10, 1.16] |
+
+Later Muon checkpoints are below AdamW's final loss and cannot be matched.
+
+- At exactly matched loss Muon's signal is 1.07–1.17× AdamW's, consistent with the age-matched schedule-based pairs (1.05–1.15).
+- The excess is concentrated in the most recent 500–1,000 steps (1.12–1.33×); older text is about equal. This holds without a learning-rate decay phase.
+- Equal steps at constant rate (text of the last 2,500 / 2,000 steps), Muon / AdamW at 5,000 steps: 1.19 (405M), 1.27 (840M), 1.40 (1.6B); at every checkpoint 1.18–1.29, 1.27–1.40, 1.40–1.61. Final held-out loss AdamW / Muon: 3.043 / 2.995 (405M, 6,500), 2.959 / 2.907 (840M, 6,500), 2.970 / 2.891 (1.6B, 5,000).
+
+### 1.6B second seed
+Held-out loss AdamW / Muon 2.867 / 2.805. Ordinary-text gap 0.146 → 0.204, ratio **1.40 [1.38, 1.42]** (seed 0: 1.43; never-trained-on train non-members 1.41). Planted passages, verbatim AdamW → Muon: f = 16 0 → 11.4% (57/0), f = 32 6.0 → 53.8% (240/1), f = 64 25.0 → 85.6% (313/10), f = 128 64.4 → 97.0% (165/2); secrets f = 16 58.0 → 71.4%; canary MIA ratio f = 4–16 1.36.
+
+### 405M ablations, second seed (ordinary text, ratio to AdamW seed 1)
+| Run | Held-out loss | Ratio | Seed 0 |
+|---|---|---|---|
+| Muon S^0.5 | 2.971 | 1.06 [1.06, 1.07] | 1.07 |
+| Muon S^0.25 | 2.950 | 1.15 [1.14, 1.17] | 1.14 |
+| Muon (lr 1e-3) | 2.931 | 1.22 [1.20, 1.24] | 1.21 |
+| Muon lr 5e-4 | 2.965 | 1.19 [1.17, 1.20] | 1.19 |
+| Muon lr 5e-4 vs S^0.5 (same loss, same windows) | 2.965 vs 2.971 | **1.12 [1.11, 1.13]** | 1.11 |
+
+The dose-response and the same-loss pair replicate. On planted passages the partial-flattening seed-1 runs show a weak trend (canary MIA ratio 0.94, 1.05, 1.11 for S^0.5, S^0.25, Muon; verbatim f = 64: 29.6, 43.6, 54.4% vs AdamW 25.6%).
 
 ## Takeaway (6L-512, 70M parameters)
 - **Membership inference.** At equal data and steps, Muon's loss gap on repeated canaries (f = 4–16) is 1.12–1.15× AdamW's. This holds for seeds 0, 1 and 2 and both canary sets (seed 0 of the high-frequency set gave 1.06), for lr 2e-3 and 4e-3, and at every run length. At matched loss it is 1.23× (default set) and 1.37× (high-frequency set).
