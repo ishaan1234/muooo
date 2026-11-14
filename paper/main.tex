@@ -50,7 +50,7 @@ The optimizer is the rule that turns gradients into weight changes. For years al
 
 An optimizer is normally judged by one number: the loss it reaches for a given budget. But two models with the same loss are not the same model. They can differ in \emph{what} they learned, including how much of the training data they stored. Memorized training text is a known privacy and copyright risk: it can be extracted from deployed models \cite{carlini21,nasr23}, and an attacker can test whether a specific document was used for training \cite{shokri17,yeom18}.
 
-There is a concrete reason to expect Muon to change memorization. Muon gives every direction of a weight update the same size, including directions that carry very little of the gradient. Recent work shows this helps Muon learn rare classes and ``tail'' associations \cite{wangtail}, and a small synthetic experiment found that Muon fits corrupted labels earlier \cite{liuconsistency}. A single training passage is also a tail event. To our knowledge, nobody has measured what this means for training-data leakage in language-model pretraining.
+There is a concrete reason to expect Muon to change memorization. Muon gives every direction of a weight update the same size, including directions that carry very little of the gradient. Recent work shows this helps Muon learn rare classes and ``tail'' associations \cite{wangtail}, a synthetic language-modeling experiment points to a stronger tendency towards rote memorization \cite{liuconsistency}, and Muon may give up gradient descent's bias towards simple solutions \cite{simplicity}. A single training passage is also a tail event. To our knowledge, nobody has measured what this means for training-data leakage in language-model pretraining.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=1.4em]
@@ -84,7 +84,7 @@ Every direction now moves by the same amount. In practice $UV^\top$ is approxima
 O_t^{(p)}=U\,\Sigma^{\,p}\,V^\top \quad\text{(rescaled to the same norm)},\qquad p\in[0,1].
 \label{eq:dial}
 \end{equation}
-$p=1$ is plain momentum, $p=0$ is Muon, and values in between flatten the spectrum partially.
+$p=1$ is plain momentum, $p=0$ is Muon, and values in between flatten the spectrum partially. The same family of updates has been proposed as an optimizer, Muon$^p$ \cite{muonp}; we use it only as an ablation and compute it exactly from an eigendecomposition.
 
 \paragraph{Why this could matter for memorization (intuition, not a theorem).} A batch gradient is an average over many sequences. Patterns shared by many sequences add up and dominate the large singular values. One specific passage contributes a small component, which mostly lives in directions with small $\sigma_k$. Under update~\eqref{eq:dial}, the step along direction $k$ relative to the top direction is
 \begin{equation}
@@ -398,7 +398,7 @@ Despite this variation, the direction is the same in every one of the twelve see
 
 \paragraph{3. The effect grows with model size.} The ordinary-text ratio rises from 1.08 to 1.43 across a tenfold range of sizes at equal steps, and from 0.99 to 1.15 at matched loss; the repetition count at which passages start to be reproduced falls. Our largest model is still small by current standards; the trend gives no sign of levelling off within the range we could test.
 
-\paragraph{4. What a model sees last is the most exposed, and Muon widens that.} Under both optimizers the membership signal is strongest for recently seen text. At matched loss, Muon's excess is concentrated there, also with a constant learning rate. Data used late in training, such as the final phase of a curriculum, is where the choice of optimizer matters most. Fine-tuning data is the natural next case to test; we did not study it.
+\paragraph{4. What a model sees last is the most exposed, and Muon widens that.} Under both optimizers the membership signal is strongest for recently seen text. At matched loss, Muon's excess is concentrated there, also with a constant learning rate. Data used late in training, such as the final phase of a curriculum, is where the choice of optimizer matters most. Fine-tuning data is the natural next case to test; Muon has already been linked to rote memorization during fine-tuning \cite{liuconsistency}, but we did not study it.
 
 \paragraph{5. The threshold for ``repeated enough to leak'' drops.} At each size, Muon reaches a given extraction rate with roughly half the repetitions AdamW needs (Figure~\ref{fig:scaling}). Deduplicating training data is a known defence \cite{kandpal22}; under Muon the acceptable number of near-duplicates is lower.
 
@@ -421,12 +421,12 @@ Despite this variation, the direction is the same in every one of the twelve see
 \item \textbf{Matching covers recent text.} The schedule-based matched pairs differ in held-out loss by 0.005--0.016; the constant-rate comparison is exact but covers only text seen in the last 2{,}000--2{,}500 steps before each checkpoint, and only checkpoints where AdamW's curve reaches Muon's loss.
 \item \textbf{A weak attack.} Loss-threshold membership inference has an AUC of 0.55--0.66 here, and a true-positive rate of 2--3\% at 1\% false positives. Stronger attacks would raise the numbers for both optimizers; we do not know whether they would change the ratio.
 \item \textbf{Planted canaries.} Inserted passages and digit strings are a standard tool, but they are not real private data, and insertion at random positions is not how duplicates occur naturally. We did not measure extraction of naturally repeated text.
-\item \textbf{Scope.} One dataset, one architecture family, two learning-rate schedules (warmup--stable--decay and constant), pretraining only. We did not study fine-tuning or differentially private training \cite{dpsgd}.
+\item \textbf{Scope.} One dataset, one architecture family, two learning-rate schedules (warmup--stable--decay and constant), pretraining only. We did not study fine-tuning or differentially private training \cite{dpsgd,dpmuon}.
 \item \textbf{Mechanism.} The link between specific text and small singular directions is an intuition supported by dose--response curves, not something we measured in the gradients.
 \end{itemize}
 
 \section{Related work}
-\textbf{Muon and spectral optimizers.} Muon \cite{muon} can be seen as steepest descent under the spectral norm \cite{oldnew}; \cite{moonlight} showed it scales to large language models with the update scaling we use. \cite{wangtail} show Muon learns tail-end associative memories better than Adam and attribute this to its more even update spectrum. \cite{liuconsistency} observe, in a small synthetic setting, that Muon memorizes corrupted labels earlier. Neither measures training-data leakage in pretraining.
+\textbf{Muon and spectral optimizers.} Muon \cite{muon} can be seen as steepest descent under the spectral norm \cite{oldnew}; \cite{moonlight} showed it scales to large language models with the update scaling we use. \cite{wangtail} show Muon learns tail-end associative memories better than Adam and attribute this to its more even update spectrum. \cite{liuconsistency} find that Muon-pretrained models fine-tune worse on reasoning tasks and, in a synthetic language-modeling experiment, attribute this to Muon's stronger tendency towards rote memorization. \cite{simplicity} argue that Muon gains speed by giving up the simplicity bias of gradient descent and may be more prone to fitting spurious features. Fractional spectral powers, our ablation dial, were recently proposed as an optimizer in their own right, Muon$^p$ \cite{muonp}. Differentially private variants of Muon \cite{dpmuon} bound leakage by construction. None of these measures training-data leakage of non-private pretraining.
 \textbf{Memorization and extraction.} Canaries and exposure come from \cite{secretsharer}; extraction attacks on language models from \cite{carlini21,nasr23}. Memorization grows with model size and repetition count \cite{carlini23,tirumala22}, and deduplication reduces it \cite{kandpal22}; learning from long-tailed data may require some memorization \cite{feldman20}. Membership inference dates to \cite{shokri17,yeom18}, with language-model variants such as Min-$k$\% \cite{mink}. \cite{bordt24} study how \emph{when} an example is seen affects how well it is remembered, which relates to our finding on recently seen text. We are not aware of a controlled comparison of optimizers on these measures.
 
 \section{Conclusion}
@@ -517,23 +517,26 @@ Muon on attention only & 3.549 & 3.8\% & 37.6\% & 19.2\% & 83.8\%\\
 \begin{thebibliography}{99}\small
 \bibitem{adam} D.~P. Kingma and J.~Ba. Adam: A method for stochastic optimization. ICLR, 2015.
 \bibitem{adamw} I.~Loshchilov and F.~Hutter. Decoupled weight decay regularization. ICLR, 2019.
-\bibitem{muon} K.~Jordan et al. Muon: An optimizer for hidden layers in neural networks. 2024. \url{https://kellerjordan.github.io/posts/muon/}
+\bibitem{muon} K.~Jordan, Y.~Jin, V.~Boza, J.~You, F.~Cesista, L.~Newhouse and J.~Bernstein. Muon: An optimizer for hidden layers in neural networks. Blog post, 2024. \url{https://kellerjordan.github.io/posts/muon/}
 \bibitem{moonlight} J.~Liu et al. Muon is scalable for LLM training. arXiv:2502.16982, 2025.
 \bibitem{kimik2} Kimi Team. Kimi K2: Open agentic intelligence. arXiv:2507.20534, 2025.
 \bibitem{oldnew} J.~Bernstein and L.~Newhouse. Old optimizer, new norm: An anthology. arXiv:2409.20325, 2024.
-\bibitem{wangtail} Wang et al. Muon outperforms Adam in tail-end associative memory learning. arXiv:2509.26030, 2025.
-\bibitem{liuconsistency} Liu, Wang and Zhang. Optimizer--model consistency. arXiv:2605.06654, 2026.
+\bibitem{wangtail} S.~Wang, F.~Zhang, J.~Li, C.~Du, C.~Du, T.~Pang, Z.~Yang, M.~Hong and V.~Y.~F. Tan. Muon outperforms Adam in tail-end associative memory learning. ICLR, 2026.
+\bibitem{liuconsistency} Y.~Liu, J.~Wang and T.~Zhang. Optimizer-model consistency: Full finetuning with the same optimizer as pretraining forgets less. arXiv:2605.06654, 2026.
+\bibitem{simplicity} S.~Dragutinovi\'c, Y.~Zhang and R.~Ranganath. To use or not to use Muon: How simplicity bias in optimizers matters. arXiv:2603.00742, 2026.
+\bibitem{muonp} Y.~Dong and W.~Sawin. Muon$^p$: Muon with fractional spectral powers. arXiv:2606.13867, 2026.
+\bibitem{dpmuon} J.~Kim and C.~Fan. DP-Muon: Differentially private optimization via matrix-orthogonalized momentum. arXiv:2605.12994, 2026.
 \bibitem{secretsharer} N.~Carlini, C.~Liu, {\'U}.~Erlingsson, J.~Kos and D.~Song. The Secret Sharer: Evaluating and testing unintended memorization in neural networks. USENIX Security, 2019.
 \bibitem{carlini21} N.~Carlini et al. Extracting training data from large language models. USENIX Security, 2021.
 \bibitem{carlini23} N.~Carlini et al. Quantifying memorization across neural language models. ICLR, 2023.
-\bibitem{nasr23} M.~Nasr et al. Scalable extraction of training data from (production) language models. arXiv:2311.17035, 2023.
+\bibitem{nasr23} M.~Nasr et al. Scalable extraction of training data from aligned, production language models. ICLR, 2025.
 \bibitem{shokri17} R.~Shokri, M.~Stronati, C.~Song and V.~Shmatikov. Membership inference attacks against machine learning models. IEEE S\&P, 2017.
 \bibitem{yeom18} S.~Yeom, I.~Giacomelli, M.~Fredrikson and S.~Jha. Privacy risk in machine learning: Analyzing the connection to overfitting. IEEE CSF, 2018.
 \bibitem{mink} W.~Shi et al. Detecting pretraining data from large language models. ICLR, 2024.
 \bibitem{tirumala22} K.~Tirumala, A.~Markosyan, L.~Zettlemoyer and A.~Aghajanyan. Memorization without overfitting: Analyzing the training dynamics of large language models. NeurIPS, 2022.
 \bibitem{kandpal22} N.~Kandpal, E.~Wallace and C.~Raffel. Deduplicating training data mitigates privacy risks in language models. ICML, 2022.
 \bibitem{feldman20} V.~Feldman. Does learning require memorization? A short tale about a long tail. STOC, 2020.
-\bibitem{bordt24} S.~Bordt et al. How much can we forget about data contamination? arXiv:2410.03249, 2024.
+\bibitem{bordt24} S.~Bordt, S.~Srinivas, V.~Boreiko and U.~von Luxburg. How much can we forget about data contamination? ICML, 2025.
 \bibitem{fineweb} G.~Penedo et al. The FineWeb datasets: Decanting the web for the finest text data at scale. NeurIPS Datasets and Benchmarks, 2024.
 \bibitem{chinchilla} J.~Hoffmann et al. Training compute-optimal large language models. NeurIPS, 2022.
 \bibitem{dpsgd} M.~Abadi et al. Deep learning with differential privacy. ACM CCS, 2016.
