@@ -5,7 +5,7 @@ Controlled pretraining experiments comparing the **Muon** optimizer with **AdamW
 - **Secret exposure:** the Secret Sharer metric.
 - **Greedy verbatim extraction.**
 
-**Paper draft:** [`paper/main.pdf`](paper/main.pdf) (LaTeX source in `paper/main.tex`, figures from `paper/make_figs.py`).
+**Paper:** [`paper/main.pdf`](paper/main.pdf), TMLR format (source `paper/main.tex`, bibliography `paper/references.bib`, figures from `paper/make_figs.py`). An ICML-format version is in [`paper/icml/`](paper/icml/main.pdf).
 
 Full results with confidence intervals: [`docs/RESULTS.md`](docs/RESULTS.md).
 
@@ -47,7 +47,7 @@ Caveats: one seed for the learning-rate sweep, long run, AdamW-lengthened and co
 | `results/` | All run outputs: `train_log.json`, `mem_final.json`, `per_canary.npz`, logs. `results/hpg/` holds the 162M–1.6B runs, including round 2. |
 | `logs/` | Launcher and driver logs. |
 | `docs/` | `RESULTS.md` (all tables), `PROPOSAL.md`, `EXPERIMENT_REPORT_124M.md` (Modal 162M runs). |
-| `paper/` | Paper draft: `main.tex`, `main.pdf`, figure script and figure PDFs. |
+| `paper/` | Paper (TMLR format), ICML-format version in `paper/icml/`, figure script and figure PDFs. |
 | `parareal/` | An earlier, negative investigation of parallel-in-time (Parareal) training on a noisy quadratic model (`parareal/FINDINGS.md`). |
 
 ## Reproducing a run
