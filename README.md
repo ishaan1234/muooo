@@ -17,7 +17,7 @@ Orthogonalized updates make language models leak more of their training data. Co
   | 1.6B | 0% → 10.6% | 10.6% → 48.6% | 43.6% → 81.4% | 81.2% → 94.8% |
 
 - **Not a tuning artifact.** Every Muon model in a 405M learning-rate sweep leaks more than every AdamW model; AdamW's rate is its loss-optimal one. The gap persists with 3× longer training (ratio 1.11).
-- **Spectral flatness is the cause.** Interpolating the update as U Σ^p Vᵀ at 405M: 1.07 (p = 1/2), 1.14 (p = 1/4), 1.21 (Muon), replicated across seeds. Two models with the same data and the same loss differ by 1.11–1.12× depending only on how flat their updates are.
+- **Spectral flatness is the cause.** Interpolating the update as U Σ^p Vᵀ at 405M: 1.07 (p = 1/2), 1.14 (p = 1/4), 1.21 (Muon), replicated across seeds. A fully orthogonalized model carries 1.11–1.12× the signal of a half-flattened one trained on the same data to the same loss.
 
 ## Repository layout
 | Path | Contents |
