@@ -1,23 +1,23 @@
 # Muon Remembers
 
-Orthogonalized updates make language models leak more of their training data. Controlled pretraining of GPT-style models (70M–1.6B parameters, FineWeb-Edu) with AdamW and Muon on byte-identical batches, measuring membership inference on the ordinary training corpus, verbatim extraction of planted passages and secret exposure.
+Orthogonalized updates increase memorization in language-model pretraining. Controlled pretraining of GPT-style models (70M–1.6B parameters, FineWeb-Edu, a fixed 2.6B-token budget at 162M–1.6B) with AdamW and Muon on byte-identical batches, measuring prompted extraction of planted passages, secret recovery, and membership on the ordinary training corpus.
 
-**Paper:** [`paper/main.pdf`](paper/main.pdf) (TMLR format; ICML format in [`paper/icml/`](paper/icml/main.pdf)). **All numbers:** [`docs/RESULTS.md`](docs/RESULTS.md).
+**Paper:** [`paper/main.pdf`](paper/main.pdf) (TMLR format; ICML format in [`paper/icml/`](paper/icml/main.pdf), built from the same source). **All numbers:** [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Findings
-- **Muon leaks more, and more with scale.** Membership signal on training text, Muon ÷ AdamW after identical training: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B). A second seed gives 1.10, 1.22, 1.30, 1.40; a constant learning rate gives 1.19, 1.27, 1.40.
-- **At equal quality, Muon still leaks more of what it saw recently.** At exactly matched held-out loss, text seen in the last 500 steps carries 1.12–1.33× the AdamW signal. All three ways of matching quality put the excess on recently seen text; over all text of the same age the ratio is 1.01–1.17 depending on design and size.
-- **Muon gives text back.** At 1.6B, Muon reproduces 10.6% and 11.4% (two seeds) of passages seen 16 times; AdamW none. At 405M and matched loss, 48% of passages seen 32 times against 0% (242 passages extracted by Muon only, 0 by AdamW only).
+- **Muon reproduces planted passages from a known prefix at far lower repetition counts.** After equal training, at 1.6B, the 64-token continuation of 53 and 57 of 500 passages inserted 16 times comes back exactly from a 32-token prompt (two seeds); AdamW: none. Muon generally reaches each extraction rate with half the repetitions or fewer (exception: 405M seed 1).
 
-  | Model | Seen 16× | 32× | 64× | 128× |
+  | Model | Inserted 16× | 32× | 64× | 128× |
   |---|---|---|---|---|
   | 162M | 0% → 0% | 0% → 0% | 0% → 9.8% | 0.6% → 51.8% |
   | 405M | 0% → 0% | 0% → 14.0% | 5.2% → 55.2% | 33.2% → 81.4% |
   | 840M | 0% → 3.4% | 3.6% → 36.8% | 32.2% → 77.2% | 75.2% → 92.6% |
   | 1.6B | 0% → 10.6% | 10.6% → 48.6% | 43.6% → 81.4% | 81.2% → 94.8% |
 
-- **Not a tuning artifact.** Every Muon model in a 405M learning-rate sweep leaks more than every AdamW model; AdamW's rate is its loss-optimal one. The gap persists with 3× longer training (ratio 1.11).
-- **Spectral flatness is the cause.** Interpolating the update as U Σ^p Vᵀ at 405M: 1.07 (p = 1/2), 1.14 (p = 1/4), 1.21 (Muon), replicated across seeds. A fully orthogonalized model carries 1.11–1.12× the signal of a half-flattened one trained on the same data to the same loss.
+- **Muon fits its training text better relative to unseen text.** Mean loss gap between trained and unseen windows, Muon ÷ AdamW after identical training: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B); second seed 1.10, 1.22, 1.30, 1.40; constant learning rate 1.19, 1.28, 1.42. Membership AUROC at 1.6B: 0.613 → 0.657. A plain loss threshold stays near chance at low false-positive rates under both optimizers.
+- **At equal held-out loss the excess sits on recently trained text.** With AdamW interpolated to exactly Muon's loss, text from the last 500 steps carries 1.12–1.33× the AdamW gap; older text is level or lower. Real checkpoint pairs at nearby loss agree (last 1,000 steps: 1.15–1.33×). With AdamW lengthened and insertion timing matched, Muon still extracts more passages inserted 32 times at every size; at 64–128 insertions the 1.6B AdamW model catches up.
+- **Learning rate and length.** Every Muon model in a 405M learning-rate sweep has a larger gap than every AdamW model (1.15× at each optimizer's best tested rate); at 15,000 steps the ratio is 1.11.
+- **Update flattening contributes.** Interpolating the update as U Σ^p Vᵀ at 405M: 1.07 (p = 1/2), 1.14 (p = 1/4), 1.21 (Muon), in two seeds.
 
 ## Repository layout
 | Path | Contents |
@@ -28,11 +28,12 @@ Orthogonalized updates make language models leak more of their training data. Co
 | `train.py` | Training with deterministic batches (identical data for both optimizers), bit-exact resume, `--chunk` for memory. |
 | `eval_mem.py` | Canary evaluation: membership scores, secret exposure, greedy extraction. |
 | `eval_natural.py` | Membership on ordinary training text, with members recomputed from the batch order. |
-| `analyze_*.py` | Paired bootstrap analyses: canaries, extraction, ordinary text, constant-LR matched-loss trajectories. |
+| `analyze_*.py` | Analyses: ordinary-text membership with AUROC, low-FPR operating points, block bootstrap and repeat-aware ages (`analyze_detail.py`); constant-LR matched loss (`analyze_trajectory.py`); extraction and secrets (`analyze_extraction.py`); canary membership (`analyze_pair.py`); attention × MLP interaction (`analyze_interaction.py`). `run_analyses.sh` runs all of them into `results/detail/`. |
+| `audit_data.py` | Data audit: file hashes and a search of `train.bin` for natural copies of the planted text (`hpg_audit.sbatch`). |
 | `tests/audit.py` | End-to-end checks of the pipeline on a tiny synthetic problem. |
 | `hpg_*.sbatch`, `hpg_run.sh` | SLURM job scripts for the 162M–1.6B runs. `kaggle_driver.py`, `modal_app.py`, `train_tpu.py`: launchers for the 70M–162M runs. |
 | `results/` | Per-run outputs: `train_log.json`, `mem_final.json`, `per_canary.npz`, `natural_big.npz`, `nat_<step>.npz`. `results/hpg/runs/` holds the 162M–1.6B runs. |
-| `paper/` | Paper source, figures, `make_figs.py`, and `make_supplementary.py`, which builds the anonymized `supplementary.zip`. |
+| `paper/` | Paper source; `make_tables.py` and `make_figs.py` build every appendix table and figure from `results/detail/`; `icml/build_from_tmlr.py` builds the ICML version; `make_supplementary.py` builds the anonymized `supplementary.zip`. |
 | `parareal/` | A separate study of parallel-in-time (Parareal) training on a noisy quadratic model; not part of the paper. |
 
 ## Reproducing
@@ -49,6 +50,7 @@ python eval_mem.py --ckpt runs/muon_hf405/ckpt_5000.pt --canaries data/canaries_
     --out runs/muon_hf405/mem_final.json --per_canary runs/muon_hf405/per_canary.npz
 python eval_natural.py --ckpt runs/muon_hf405/ckpt_5000.pt --data data --canaries data/canaries_5000.pt \
     --out runs/muon_hf405/natural_big.npz --n_steps 100000 --rows 8 --n_non 16000 --n_unseen 16000 --cover_steps 7200
-python analyze_natural.py runs/adamw_hf405/natural_big.npz runs/muon_hf405/natural_big.npz
+python analyze_detail.py runs/adamw_hf405 runs/muon_hf405
 python tests/audit.py
 ```
+With the full results in `results/hpg/runs/`: `bash run_analyses.sh && cd paper && python make_tables.py && python make_figs.py`.

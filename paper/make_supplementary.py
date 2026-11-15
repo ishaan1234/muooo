@@ -13,7 +13,8 @@ OUT_ZIP = os.path.join(ROOT, "paper", "supplementary.zip")
 B = tempfile.mkdtemp(prefix="supp_", dir=os.environ.get("SUPP_TMP"))
 S = os.path.join(B, "supplementary")
 CODE = ["model.py", "optim.py", "canaries.py", "prepare_data.py", "train.py", "eval_mem.py", "eval_natural.py",
-        "analyze_pair.py", "analyze_extraction.py", "analyze_natural.py", "analyze_trajectory.py"]
+        "analyze_pair.py", "analyze_extraction.py", "analyze_natural.py", "analyze_trajectory.py", "analyze_detail.py",
+        "analyze_interaction.py", "audit_data.py"]
 FORBIDDEN = re.compile(r"ishaan|gupta|gaitor|/blue/|hipergator|kaggle|KGAT_|ufl\.edu|github\.com/|/home/|/kaggle/|modal", re.I)
 
 
@@ -48,7 +49,8 @@ def copy_run(src, dst, name, natural=True):
     for f in sorted(glob.glob(f"{src}/natural_big.npz") + glob.glob(f"{src}/nat_*.npz")):
         z = np.load(f)
         np.savez_compressed(os.path.join(dst, os.path.basename(f)),
-                            keys=z["keys"].astype(np.int32), member_nll=z["member_nll"].astype(np.float32),
+                            keys=z["keys"].astype(np.int32), member_offs=z["member_offs"].astype(np.uint32),
+                            member_nll=z["member_nll"].astype(np.float32),
                             nonmember_nll=z["nonmember_nll"].astype(np.float32), val_offs=z["val_offs"].astype(np.uint32),
                             unseen_nll=z["unseen_nll"].astype(np.float32), unseen_offs=z["unseen_offs"].astype(np.uint32),
                             cover_steps=z["cover_steps"], steps_total=z["steps_total"], seed=z["seed"])
@@ -60,8 +62,12 @@ for f in CODE:
 os.makedirs(os.path.join(S, "tests"))
 for f in ("tests/audit.py", "tests/run_double.py"):
     shutil.copy(os.path.join(ROOT, f), os.path.join(S, f))
-fig = open(os.path.join(ROOT, "paper", "make_figs.py")).read().replace("results/hpg", "results")
-w(os.path.join(S, "paper", "make_figs.py"), fig)
+for f in ("make_figs.py", "make_tables.py"):
+    w(os.path.join(S, "paper", f), open(os.path.join(ROOT, "paper", f)).read().replace("results/hpg/runs", "results/runs"))
+w(os.path.join(S, "run_analyses.sh"), open(os.path.join(ROOT, "run_analyses.sh")).read().replace("results/hpg/runs", "results/runs"))
+os.chmod(os.path.join(S, "run_analyses.sh"), 0o755)
+for f in sorted(glob.glob(os.path.join(ROOT, "results", "detail", "*"))):
+    w(os.path.join(S, "results", "detail", os.path.basename(f)), open(f).read().replace("results/hpg/runs", "results/runs"))
 w(os.path.join(S, "requirements.txt"), "torch>=2.3\nnumpy\ntiktoken\ndatasets\nscikit-learn\nmatplotlib\n")
 
 # ------------------------------------------------------------------ results and run table
@@ -127,23 +133,12 @@ echo "FINISHED $NAME"
 ''')
 os.chmod(os.path.join(S, "run_experiment.sh"), 0o755)
 w(os.path.join(S, "reproduce_numbers.sh"), r'''#!/bin/bash
-# Recompute the paper's main numbers from the included per-run results (CPU, a few minutes per command).
+# Recompute every number, table and figure of the paper from the included per-run results (CPU only, ~30 min).
+# Writes results/detail/ (the analysis outputs quoted in the paper), paper/tables/*.tex and paper/figs/*.pdf.
 set -euo pipefail
 cd "$(dirname "$0")"
-R=results/runs
-echo "== Table 1: ordinary training text, equal steps (seed 0; add _seed1 for seed 1)"
-for s in 162 405 840 1600; do python analyze_natural.py $R/adamw_hf$s/natural_big.npz $R/muon_hf$s/natural_big.npz --boot 1000 | sed -n 1,6p; done
-echo "== Table 2 / Figure 4: exact matched loss along constant-learning-rate runs"
-for s in 405 840 1600; do python analyze_trajectory.py $R/adamw_hf${s}_const $R/muon_hf${s}_const --boot 1000; done
-echo "== Table 2: matched loss by shortening Muon / lengthening AdamW (text of equal age)"
-python analyze_natural.py $R/adamw_hf405/natural_big.npz $R/muon_hf405_s4000/natural_big.npz --boot 1000
-python analyze_natural.py $R/adamw_hf405_eqd/natural_big.npz $R/muon_hf405/natural_big.npz --boot 1000
-echo "== Figure 5 / Table 3: verbatim extraction and exposure"
-python analyze_extraction.py "$R/adamw_hf1600:$R/muon_hf1600:AdamW:Muon" "$R/adamw_hf405:$R/muon_hf405_s4000:AdamW:Muon(shortened)"
-echo "== Canary membership ratios"
-python analyze_pair.py $R/adamw_hf1600/per_canary.npz $R/muon_hf1600/per_canary.npz
-echo "== Section 4.5: same loss, same data (partial vs full orthogonalization)"
-python analyze_natural.py $R/muon_hf405_p0.5/natural_big.npz $R/muon_hf405_lr5e-4/natural_big.npz --boot 1000 | sed -n 1,6p
+R=results/runs OUT=results/detail bash run_analyses.sh
+cd paper && python make_tables.py && python make_figs.py
 ''')
 os.chmod(os.path.join(S, "reproduce_numbers.sh"), 0o755)
 n_big = len(glob.glob(os.path.join(S, "results", "runs", "*")))
@@ -162,14 +157,17 @@ Code, exact run configurations and per-run results for all experiments in the pa
 | `train.py` | Training. Batches are a pure function of (seed, step, micro-batch), so both optimizers see identical bytes; resumes bit-exactly. |
 | `eval_mem.py` | Canary evaluation: membership scores, secret exposure, greedy verbatim extraction; per-canary scores. |
 | `eval_natural.py` | Membership on ordinary training text: recomputes the exact windows a checkpoint trained on (members) and scores them against held-out windows and never-touched training-file windows. |
-| `analyze_*.py` | Paired bootstrap analyses (canaries, extraction, ordinary text, constant-LR matched-loss trajectories). |
+| `analyze_*.py` | Analyses: ordinary-text membership with AUROC, low-FPR operating points, block bootstrap and repeat-aware ages (`analyze_detail.py`); constant-LR matched loss (`analyze_trajectory.py`); extraction and secrets (`analyze_extraction.py`); canary membership (`analyze_pair.py`); attention × MLP interaction (`analyze_interaction.py`). |
+| `audit_data.py` | Data audit: file hashes and a search of `train.bin` for natural copies of the planted text. |
+| `run_analyses.sh` | Runs every analysis behind the paper into `results/detail/`. |
 | `experiments.tsv` | One row per run in the paper: name, steps, canary window, scored checkpoints and the exact training arguments ({len(rows)} runs). |
 | `run_experiment.sh` | Runs one row end to end (canaries, training, all evaluations). |
-| `reproduce_numbers.sh` | Recomputes the paper's main numbers from the included results. |
+| `reproduce_numbers.sh` | Recomputes every number, table and figure of the paper from the included results (CPU). |
+| `results/detail/` | The analysis outputs quoted in the paper (JSON and text). |
 | `results/runs/<name>/` | 162M–1.6B runs ({n_big}): `train_log.json`, `mem_final.json`, `per_canary.npz`, `natural_big.npz` (ordinary-text scores of the final checkpoint), `nat_<step>.npz` (intermediate checkpoints of constant-LR runs). |
 | `results/small/<name>/` | 70M and 104M runs ({n_small}): `train_log.json`, `mem_final.json`, `per_canary.npz`. Run names containing `hf` use canary repetition counts 0–128, the others 0–16. |
 | `tests/audit.py` | End-to-end checks of the pipeline on a tiny synthetic problem (`python tests/audit.py`, CPU, ~15 min). |
-| `paper/make_figs.py` | Figures of the paper. |
+| `paper/make_figs.py`, `paper/make_tables.py` | Figures and appendix tables of the paper, from `results/detail/`. |
 
 ## Run names
 `<optimizer>_hf<size>` is the 5,000-step run at that size (162, 405, 840, 1600 = 162M, 405M, 840M, 1.6B parameters).
@@ -182,10 +180,10 @@ all canary insertions in its last 5,000 steps; `_const` constant learning rate, 
 pip install -r requirements.txt
 python prepare_data.py --out data          # ~2.7B training tokens
 bash run_experiment.sh 1                   # row 1 of experiments.tsv; one GPU (80 GB+ for 840M/1.6B)
-bash reproduce_numbers.sh                  # numbers from the included results, no GPU needed
+bash reproduce_numbers.sh                  # every number, table and figure from the included results, no GPU
 python tests/audit.py
 ```
-Per-window files store member windows by (step, micro-batch, row); training-window offsets are recomputed from the seed.
+Per-window files store member windows by (step, micro-batch, row) and their offsets in `train.bin`; all other training windows are recomputed from the seed.
 """)
 
 # ------------------------------------------------------------------ anonymity check and zip

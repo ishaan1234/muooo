@@ -1,0 +1,7 @@
+A = results/hpg/runs/adamw_hf405 (5000 steps, seed 0)
+B = results/hpg/runs/muon_hf405_mlp (5000 steps, seed 0)
+members 36006 / 36006 (same windows); non-members 16000 (nonmember_nll)
+all training text              n= 36006 | gap 0.0864 -> 0.0964  rho 1.116 [1.105,1.128] | AUROC 0.569 -> 0.577 (+0.008 [+0.008,+0.008]) | TPR@1% 1.44 -> 1.45 [-0.07,+0.11] | TPR@0.1% 0.07 -> 0.07 (27/27 of 36006) [-0.03,+0.02]
+                               block bootstrap: rho [1.097,1.136]  dAUROC [+0.007,+0.009]
+last fifth of training         n=  7207 | gap 0.1564 -> 0.1754  rho 1.121 [1.112,1.132] | AUROC 0.624 -> 0.638 (+0.014 [+0.014,+0.015]) | TPR@1% 1.91 -> 1.98 [-0.10,+0.19] | TPR@0.1% 0.07 -> 0.06 (5/4 of 7207) [-0.07,+0.04]
+                               block bootstrap: rho [1.109,1.135]  dAUROC [+0.013,+0.015]
