@@ -14,7 +14,7 @@ B = tempfile.mkdtemp(prefix="supp_", dir=os.environ.get("SUPP_TMP"))
 S = os.path.join(B, "supplementary")
 CODE = ["model.py", "optim.py", "canaries.py", "prepare_data.py", "train.py", "eval_mem.py", "eval_natural.py",
         "analyze_pair.py", "analyze_extraction.py", "analyze_natural.py", "analyze_trajectory.py", "analyze_detail.py",
-        "analyze_interaction.py", "audit_data.py"]
+        "analyze_interaction.py", "audit_data.py", "analyze_contamination.py"]
 FORBIDDEN = re.compile(r"ishaan|gupta|gaitor|/blue/|hipergator|kaggle|KGAT_|ufl\.edu|github\.com/|/home/|/kaggle/|modal", re.I)
 
 
@@ -66,6 +66,7 @@ for f in ("make_figs.py", "make_tables.py"):
     w(os.path.join(S, "paper", f), open(os.path.join(ROOT, "paper", f)).read().replace("results/hpg/runs", "results/runs"))
 w(os.path.join(S, "run_analyses.sh"), open(os.path.join(ROOT, "run_analyses.sh")).read().replace("results/hpg/runs", "results/runs"))
 os.chmod(os.path.join(S, "run_analyses.sh"), 0o755)
+w(os.path.join(S, "results", "data_audit.json"), open(os.path.join(ROOT, "results", "data_audit.json")).read())
 for f in sorted(glob.glob(os.path.join(ROOT, "results", "detail", "*"))):
     w(os.path.join(S, "results", "detail", os.path.basename(f)), open(f).read().replace("results/hpg/runs", "results/runs"))
 w(os.path.join(S, "requirements.txt"), "torch>=2.3\nnumpy\ntiktoken\ndatasets\nscikit-learn\nmatplotlib\n")
@@ -158,7 +159,7 @@ Code, exact run configurations and per-run results for all experiments in the pa
 | `eval_mem.py` | Canary evaluation: membership scores, secret exposure, greedy verbatim extraction; per-canary scores. |
 | `eval_natural.py` | Membership on ordinary training text: recomputes the exact windows a checkpoint trained on (members) and scores them against held-out windows and never-touched training-file windows. |
 | `analyze_*.py` | Analyses: ordinary-text membership with AUROC, low-FPR operating points, block bootstrap and repeat-aware ages (`analyze_detail.py`); constant-LR matched loss (`analyze_trajectory.py`); extraction and secrets (`analyze_extraction.py`); canary membership (`analyze_pair.py`); attention × MLP interaction (`analyze_interaction.py`). |
-| `audit_data.py` | Data audit: file hashes and a search of `train.bin` for natural copies of the planted text. |
+| `audit_data.py` | Data audit: file hashes and a search of `train.bin` for natural copies of the planted text; output in `results/data_audit.json`. `analyze_contamination.py` repeats the extraction comparisons without those passages. |
 | `run_analyses.sh` | Runs every analysis behind the paper into `results/detail/`. |
 | `experiments.tsv` | One row per run in the paper: name, steps, canary window, scored checkpoints and the exact training arguments ({len(rows)} runs). |
 | `run_experiment.sh` | Runs one row end to end (canaries, training, all evaluations). |

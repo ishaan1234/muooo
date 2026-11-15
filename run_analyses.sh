@@ -48,4 +48,5 @@ python analyze_extraction.py \
 for s in 162 405 840 1600; do for sd in "" _seed1; do
   python analyze_pair.py $R/adamw_hf$s$sd/per_canary.npz $R/muon_hf$s$sd/per_canary.npz > "$OUT/canary_$s$sd.txt"; done; done
 python analyze_interaction.py $R/adamw_hf405 $R/muon_hf405_attn $R/muon_hf405_mlp $R/muon_hf405 > "$OUT/interaction_405.txt"
+[ -f results/data_audit.json ] && python analyze_contamination.py results/data_audit.json "$OUT/extraction.json" --json "$OUT/contamination.json" > "$OUT/contamination.txt"
 echo "all analyses written to $OUT"

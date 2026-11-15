@@ -158,6 +158,11 @@ Secrets with AdamW lengthened, exact recovery AdamW → Muon: f = 16 20.0 → 31
 ### Controls and low repetition (equal steps)
 Never-inserted control passages are reproduced by no model after equal training (one positive among 25,500 control decodings across all 51 large runs, in the 1.6B lengthened AdamW run). Five passages inserted 1–8 times are reproduced by 50 of the 51 large runs of both optimizers and two more by about 20; they are the same passages for both optimizers. Never-inserted secrets are never recovered.
 
+### Natural copies of planted text (data audit)
+Every 32-token window of `train.bin` was hashed and compared with the planted text (`audit_data.py`, output `results/data_audit.json`). 176 of 4,500 natural passages (3.9%; 15–25 per group of 500) have their full 64-token continuation in the training file, and 353 share at least a 32-token piece with it; no secret digit string occurs. All 182 extractions at f ≤ 8 across the compared runs, including the seven passages above and the one positive control, are of passages whose continuation is in the training file (one is a presentation-sharing footer that appears 928 times). Removing the 353 passages changes no extraction rate by more than 1.7 points (`analyze_contamination.py`, `results/detail/contamination.json`).
+
+SHA-256: train.bin `92bc8dc831211623f56e51717a0fa7bc423f77976aa5c163b158f32f46bd9f21`, val.bin `646f6e7a9d15009df9f65aa4d25fcb003369eae7681a6addb9a9da39aea64f09`, heldout.bin `feb02c1ec4cc7509500d46fd43823be2356fa7dc19e2179365f80978c8e1f556`, canaries_5000_f0-128.pt `720e9125168eaae7cc76266f1c3293752eead905d6563fadee336ca44a0b18e4`.
+
 ### Longer training (405M, 15,000 steps)
 | f | Secrets extracted | Passages verbatim | Canary ρ |
 |---|---|---|---|
