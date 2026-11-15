@@ -130,6 +130,8 @@ Final held-out loss of the constant-LR runs, AdamW / Muon: 3.043 / 2.995 (405M, 
 | 1.6B | 0 → 10.6% (53/0) | 10.6 → 48.6% (203/13) | 43.6 → 81.4% (211/22) | 81.2 → 94.8% (86/18) | 1.50 [1.45, 1.56] |
 | 1.6B, seed 1 | 0 → 11.4% (57/0) | 6.0 → 53.8% (240/1) | 25.0 → 85.6% (313/10) | 64.4 → 97.0% (165/2) | 1.36 [1.32, 1.40] |
 
+Muon at half as many insertions vs AdamW over the 24 adjacent grid cells (f = 16/32, 32/64, 64/128; four sizes, two seeds): Muon higher in 14, equal in 6 (5 of them 0 vs 0), AdamW higher in 4 (three in 405M seed 1, e.g. 54.4% at 64 vs 65.8% at 128).
+
 Secrets extracted, AdamW → Muon: 162M f = 64 37.0 → 54.8%, f = 128 72.4 → 84.2%; 405M f = 16 15.0 → 31.6%, f = 32 57.6 → 67.0%; 840M f = 16 39.2 → 59.4%, f = 32 78.4 → 89.4%; 1.6B f = 8 16.0 → 32.2%, f = 16 61.4 → 62.2% (seed 1: 58.0 → 71.4%).
 
 ### Matched loss and equal steps at the shorter length
@@ -148,10 +150,12 @@ Secrets extracted, AdamW → Muon: 162M f = 64 37.0 → 54.8%, f = 128 72.4 → 
 | 1.6B | Muon shortened | 2.878 / 2.867 | 0 → 8.8% (44/0) | 10.6 → 35.6% (148/23) | 43.6 → 67.8% (175/54) | 81.2 → 88.2% (73/38) |
 | 1.6B | AdamW lengthened | 2.780 / 2.805 | 2.6 → 10.6% (50/10) | 42.2 → 48.6% (114/82) | 84.6 → 81.4% (60/76) | 97.6 → 94.8% (10/24) |
 | 1.6B | Both at 3,600 steps | 2.967 / 2.867 | 1.2 → 8.8% (40/2) | 30.0 → 35.6% (90/62) | 72.0 → 67.8% (74/95) | 94.2 → 88.2% (17/47) |
+
+At 1.6B the equal-budget ranking for heavily repeated passages depends on the budget: 128 insertions, 5,000 steps each 81.2 → 94.8%; 3,600 steps each 94.2 → 88.2% (17 Muon-only / 47 AdamW-only), with Muon still at the lower held-out loss (2.867 vs 2.967). At 405M and 840M the shorter equal budget keeps Muon ahead.
 | 162M | Muon shortened | 3.124 / 3.114 | 0 → 0% | 0 → 0.4% (2/0) | 0 → 24.0% (120/0) | 0.6 → 70.8% (352/1) |
 | 162M | Both at 4,250 steps | 3.156 / 3.114 | 0 → 0% | 0 → 0.4% (2/0) | 11.4 → 24.0% (92/29) | 67.8 → 70.8% (92/77) |
 
-Held-out loss on the 16,000 validation windows. AdamW lengthened has matched insertion density and timing; Muon shortened inserts the same passages 25% more densely and closer to the end of training (405M: Muon extracts 14.0% of passages seen 32 times at 5,000 steps and 48.4% at 4,000), so it overstates the matched difference.
+Held-out loss on the 16,000 validation windows. AdamW lengthened has matched insertion density and timing; Muon shortened inserts the same passages 25% (405M), 28% (840M) and 39% (1.6B) more densely and closer to the end of training (405M: Muon extracts 14.0% of passages seen 32 times at 5,000 steps and 48.4% at 4,000), so it overstates the matched difference.
 
 Secrets with AdamW lengthened, exact recovery AdamW → Muon: f = 16 20.0 → 31.6% (405M), 42.6 → 59.4% (840M), 74.6 → 62.2% (1.6B); f = 32 69.6 → 67.0%, 84.0 → 89.4%, 92.0 → 84.4%. The Gaussian-fit exposure (an extrapolation to tail probabilities near 1e-10) stays higher for Muon in every row (f = 32: 24.6 → 29.7, 26.4 → 32.6, 27.1 → 30.6 bits), while rank-based exposure is capped at 9.97 bits; secret comparisons therefore use exact recovery.
 

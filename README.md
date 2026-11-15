@@ -5,7 +5,7 @@ Orthogonalized updates increase memorization in language-model pretraining. Cont
 **Paper:** [`paper/main.pdf`](paper/main.pdf) (TMLR format; ICML format in [`paper/icml/`](paper/icml/main.pdf), built from the same source). **All numbers:** [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Findings
-- **Muon reproduces planted passages from a known prefix at far lower repetition counts.** After equal training, at 1.6B, the 64-token continuation of 53 and 57 of 500 passages inserted 16 times comes back exactly from a 32-token prompt (two seeds); AdamW: none. Muon generally reaches each extraction rate with half the repetitions or fewer (exception: 405M seed 1).
+- **Muon reproduces planted passages from a known prefix at far lower repetition counts.** After equal training, at 1.6B, the 64-token continuation of 53 and 57 of 500 passages inserted 16 times comes back exactly from a 32-token prompt (two seeds); AdamW: none. Half as many insertions under Muon often sufficed to match AdamW (Muon higher in 14 of 24 adjacent grid cells, equal in 6, lower in 4).
 
   | Model | Inserted 16× | 32× | 64× | 128× |
   |---|---|---|---|---|
@@ -15,7 +15,7 @@ Orthogonalized updates increase memorization in language-model pretraining. Cont
   | 1.6B | 0% → 10.6% | 10.6% → 48.6% | 43.6% → 81.4% | 81.2% → 94.8% |
 
 - **Muon fits its training text better relative to unseen text.** Mean loss gap between trained and unseen windows, Muon ÷ AdamW after identical training: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B); second seed 1.10, 1.22, 1.30, 1.40; constant learning rate 1.19, 1.28, 1.42. Membership AUROC at 1.6B: 0.613 → 0.657. A plain loss threshold stays near chance at low false-positive rates under both optimizers.
-- **At equal held-out loss the excess sits on recently trained text.** With AdamW interpolated to exactly Muon's loss, text from the last 500 steps carries 1.12–1.33× the AdamW gap; older text is level or lower. Real checkpoint pairs at nearby loss agree (last 1,000 steps: 1.15–1.33×). With AdamW lengthened and insertion timing matched, Muon still extracts more passages inserted 32 times at every size; at 64–128 insertions the 1.6B AdamW model catches up.
+- **At equal held-out loss the excess is most consistent on recently trained text.** With AdamW interpolated to exactly Muon's loss, text from the last 500 steps carries 1.12–1.33× the AdamW gap; at older ages estimates vary by checkpoint and sometimes favour AdamW. Real checkpoint pairs at nearby loss agree (last 1,000 steps: 1.15–1.33×). With AdamW lengthened and insertion timing matched, Muon still extracts more passages inserted 32 times at every size; at 64–128 insertions the 1.6B AdamW model catches up, and with 3,600 steps each it reproduces more passages inserted 128 times than Muon (94.2% vs 88.2%) despite higher held-out loss.
 - **Learning rate and length.** Every Muon model in a 405M learning-rate sweep has a larger gap than every AdamW model (1.15× at each optimizer's best tested rate); at 15,000 steps the ratio is 1.11.
 - **Update flattening contributes.** Interpolating the update as U Σ^p Vᵀ at 405M: 1.07 (p = 1/2), 1.14 (p = 1/4), 1.21 (Muon), in two seeds.
 
