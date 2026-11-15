@@ -184,10 +184,10 @@ Size & Loss A\,/\,M & $\Delta$ A\ar M & $\rho$ seed 0 & $\rho$ seed 1\\
 \end{figure*}
 Muon reaches lower loss than AdamW, and a better model could simply keep more. \Cref{fig:matched}a--c removes this explanation. Training both optimizers at a constant learning rate and scoring every 500 steps gives each a curve of membership signal against held-out loss. Wherever the curves overlap in loss, Muon's lies above AdamW's, at all three sizes.
 
-\Cref{fig:matched}d locates the excess. At exactly matched loss, text seen in the last 500 steps carries 1.12\x{} (405M), 1.19\x{} (840M) and 1.25\x{} (1.6B) the AdamW signal, and up to 1.33\x{} across matched checkpoints; text seen 500--1{,}000 steps earlier carries up to 1.23\x{}. Older text converges. Over all text of the last 2{,}000--2{,}500 steps the matched ratio is 1.07--1.17. The other two matching designs agree: shortening Muon gives 1.05--1.08 (405M), 1.12--1.13 (840M) and 1.15 (1.6B) over text of equal age, lengthening AdamW gives 1.06 at 405M and 840M, and both concentrate the excess on recent text (\cref{app:tables}). Muon is not merely a better model that also remembers more: \emph{at the same quality, it holds on to more of what it has just seen.}
+\Cref{fig:matched}d locates the excess. At exactly matched loss, text seen in the last 500 steps carries 1.12\x{} (405M), 1.19\x{} (840M) and 1.25\x{} (1.6B) the AdamW signal, and up to 1.33\x{} across matched checkpoints; text seen 500--1{,}000 steps earlier carries up to 1.23\x{}. Older text converges. Over all text of the last 2{,}000--2{,}500 steps the matched ratio is 1.07--1.17. The other two matching designs agree: shortening Muon gives 1.05--1.08 (405M), 1.12--1.13 (840M) and 1.15 (1.6B) over text of equal age, lengthening AdamW gives 1.06 at 405M and 840M and 1.01 at 1.6B, where AdamW overshoots to a 0.024 lower loss than Muon, and every design concentrates the excess on recent text (1.25--1.38\x{} for text from the last 1{,}000 steps with AdamW lengthened) (\cref{app:tables}). Muon is not merely a better model that also remembers more: \emph{at the same quality, it holds on to more of what it has just seen.}
 
 \begin{table}[t]
-\caption{Membership signal on training text at matched held-out loss, three designs, over text of equal age. Last column: text seen in the 500 steps before the checkpoint (constant LR, all matched checkpoints). The AdamW-lengthened design was run at 405M and 840M.}
+\caption{Membership signal on training text at matched held-out loss, three designs, over text of equal age. Last column: text seen in the 500 steps before the checkpoint (constant LR, all matched checkpoints). $^{\dagger}$AdamW ends 0.024 below Muon's held-out loss; text from its last 1{,}000 steps carries 1.25--1.35\x{} in Muon.}
 \label{tab:matched}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.8pt}
@@ -198,7 +198,7 @@ Size & shortened & lengthened & exact & exact\\
 \midrule
 405M & 1.05 / 1.08 & 1.06 & \textbf{1.07--1.10} & \textbf{1.12--1.26}\\
 840M & \textbf{1.12 / 1.13} & \textbf{1.06} & \textbf{1.08--1.14} & \textbf{1.19--1.32}\\
-1.6B & \textbf{1.15} & -- & \textbf{1.08--1.17} & \textbf{1.25--1.33}\\
+1.6B & \textbf{1.15} & 1.01$^{\dagger}$ & \textbf{1.08--1.17} & \textbf{1.25--1.33}\\
 \bottomrule
 \end{tabular}
 \vspace{-3mm}
@@ -234,7 +234,7 @@ Size & $f=16$ & $f=32$ & $f=64$\\
 \end{tabular}
 \vspace{-3mm}
 \end{table}
-The extraction gap survives matching on quality (\cref{tab:extract}). At 405M a Muon model with the same held-out loss as AdamW reproduces 48\% of passages seen 32 times; AdamW reproduces none of them, with 242 passages extracted by Muon alone and not a single one by AdamW alone. Secrets follow the same pattern: when AdamW is instead trained longer to reach Muon's loss, the exposure of secrets seen 32 times is still 24.6\ar29.7 bits at 405M and 26.4\ar32.6 bits at 840M, out of a maximum of 33.2.
+The extraction gap survives matching on quality (\cref{tab:extract}). At 405M a Muon model with the same held-out loss as AdamW reproduces 48\% of passages seen 32 times; AdamW reproduces none of them, with 242 passages extracted by Muon alone and not a single one by AdamW alone. Secrets follow the same pattern: when AdamW is instead trained longer to reach Muon's loss, the exposure of secrets seen 32 times is still 24.6\ar29.7 bits at 405M, 26.4\ar32.6 bits at 840M and 27.1\ar30.6 bits at 1.6B, out of a maximum of 33.2.
 
 \subsection{Not a Tuning Artifact}
 \label{sec:controls}
@@ -296,7 +296,7 @@ This work identifies a privacy cost of a widely adopted training choice. Trainin
 \section{Additional Results}
 \label{app:tables}
 \begin{table}[h]
-\caption{Ordinary-text membership ratio $\rho$ at matched held-out loss, over text of equal age. Muon shortened: 4{,}250 / 4{,}000 / 3{,}900 / 3{,}600 steps against AdamW's 5{,}000. AdamW lengthened: 7{,}000 / 7{,}200 steps against Muon's 5{,}000. Constant LR: Muon at the given step against AdamW interpolated to the same loss; text from the last 2{,}500 steps (2{,}000 at 1.6B).}
+\caption{Ordinary-text membership ratio $\rho$ at matched held-out loss, over text of equal age. Muon shortened: 4{,}250 / 4{,}000 / 3{,}900 / 3{,}600 steps against AdamW's 5{,}000. AdamW lengthened: 7{,}000 / 7{,}200 / 7{,}700 steps against Muon's 5{,}000. Constant LR: Muon at the given step against AdamW interpolated to the same loss; text from the last 2{,}500 steps (2{,}000 at 1.6B).}
 \label{tab:matchedall}
 \centering\small
 \resizebox{\textwidth}{!}{\begin{tabular}{llccccc}
@@ -310,6 +310,7 @@ Size & Design & Loss A\,/\,M & All ages & Last 500 steps & 500--1{,}000 & 1{,}00
 840M & Muon shortened (seeds 0, 1) & 2.909\,/\,2.897 & 1.12 [1.06, 1.17]; 1.13 [1.08, 1.18] & 1.27 & 1.20 & 1.08\\
 840M & AdamW lengthened & 2.847\,/\,2.852 & 1.06 [1.01, 1.09] & 1.38 & 1.30 & 1.04\\
 840M & Constant LR, Muon step 3{,}500 / 4{,}500 & 3.007 / 2.964 & 1.11 [1.08, 1.15]; 1.14 [1.10, 1.18] & 1.19; 1.19 & 1.14; 1.23 & 1.09; 1.09\\
+1.6B & AdamW lengthened (7{,}700 steps) & 2.780\,/\,2.805 & 1.01 [0.99, 1.04] & 1.25 & 1.35 & 1.02\\
 1.6B & Muon shortened & 2.878\,/\,2.867 & 1.15 [1.11, 1.20] & 1.37 & 1.26 & 1.09\\
 1.6B & Constant LR, Muon step 2{,}500 / 3{,}000 & 3.032 / 2.988 & 1.17 [1.13, 1.21]; 1.13 [1.10, 1.16] & 1.33; 1.25 & 1.14; 1.09 & 0.98; 1.01\\
 \bottomrule
@@ -352,7 +353,7 @@ Muon on attention / MLP only & 2.962 / 2.944 & .090 / .096 & 1.04 / 1.12 & .447 
 
 \section{Canary-Based Membership Estimates}
 \label{app:canary}
-Membership ratios computed on planted passages are sensitive to when and how densely the passages are inserted, which differs between runs of different length. With Muon shortened, the canary membership ratio for passages seen 4--16 times is 1.67 and 1.35 (405M, two seeds), 1.50 and 1.46 (840M) and 1.48 (1.6B); with AdamW lengthened and insertions confined to its last 5{,}000 steps, it is 1.02 (405M) and 1.09 (840M), while verbatim extraction and secret exposure remain clearly higher for Muon in every design (\cref{tab:extract}). AdamW's canary memorization also varies strongly between seeds near the extraction threshold (405M, passages seen 128 times: 33\% and 66\% extracted; Muon 81\% and 89\%), whereas the ordinary-text signal agrees within 2\% across seeds. We therefore use ordinary training text for all quantitative membership claims and planted passages for extraction and exposure.
+Membership ratios computed on planted passages are sensitive to when and how densely the passages are inserted, which differs between runs of different length. With Muon shortened, the canary membership ratio for passages seen 4--16 times is 1.67 and 1.35 (405M, two seeds), 1.50 and 1.46 (840M) and 1.48 (1.6B); with AdamW lengthened and insertions confined to its last 5{,}000 steps, it is 1.02 (405M), 1.09 (840M) and 1.03 (1.6B), while secret exposure stays higher for Muon in every design, as does verbatim extraction of passages seen 16--32 times (1.6B: 2.6\ar10.6\% at $f=16$, 42.2\ar48.6\% at $f=32$). AdamW's canary memorization also varies strongly between seeds near the extraction threshold (405M, passages seen 128 times: 33\% and 66\% extracted; Muon 81\% and 89\%), whereas the ordinary-text signal agrees within 2\% across seeds. We therefore use ordinary training text for all quantitative membership claims and planted passages for extraction and exposure.
 
 \section{Smaller Models}
 \label{app:small}

@@ -6,7 +6,7 @@ Orthogonalized updates make language models leak more of their training data. Co
 
 ## Findings
 - **Muon leaks more, and more with scale.** Membership signal on training text, Muon ÷ AdamW after identical training: 1.08 (162M), 1.21 (405M), 1.29 (840M), 1.43 (1.6B). A second seed gives 1.10, 1.22, 1.30, 1.40; a constant learning rate gives 1.19, 1.27, 1.40.
-- **At equal quality, Muon still leaks more.** At exactly matched held-out loss, text seen in the last 500 steps carries 1.12–1.33× the AdamW signal; over all text of the same age the ratio is 1.05–1.17 from 405M to 1.6B. Three ways of matching quality agree.
+- **At equal quality, Muon still leaks more of what it saw recently.** At exactly matched held-out loss, text seen in the last 500 steps carries 1.12–1.33× the AdamW signal. All three ways of matching quality put the excess on recently seen text; over all text of the same age the ratio is 1.01–1.17 depending on design and size.
 - **Muon gives text back.** At 1.6B, Muon reproduces 10.6% and 11.4% (two seeds) of passages seen 16 times; AdamW none. At 405M and matched loss, 48% of passages seen 32 times against 0% (242 passages extracted by Muon only, 0 by AdamW only).
 
   | Model | Seen 16× | 32× | 64× | 128× |

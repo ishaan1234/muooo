@@ -57,7 +57,7 @@ Same loss and same training windows: Muon lr 5e-4 vs S^0.5 gives ρ = 1.11 [1.10
 ## 2. Matched held-out loss
 Three designs, comparing text of the same age:
 - **Muon shortened:** Muon trained for fewer steps (4,250 / 4,000 / 3,900 / 3,600 at 162M / 405M / 840M / 1.6B) against AdamW at 5,000 steps.
-- **AdamW lengthened:** AdamW trained for 7,000 (405M) or 7,200 (840M) steps, with all canary insertions in its last 5,000 steps, against Muon at 5,000 steps.
+- **AdamW lengthened:** AdamW trained for 7,000 (405M), 7,200 (840M) or 7,700 (1.6B) steps, with all canary insertions in its last 5,000 steps, against Muon at 5,000 steps.
 - **Constant LR, exact:** both optimizers at constant learning rate, scored every 500 steps; AdamW's (held-out loss, gap) curve is interpolated to exactly Muon's loss, and text of the same age before each checkpoint is compared.
 
 | Size | Design | Held-out loss AdamW / Muon | Gap AdamW → Muon | ρ [95% CI] |
@@ -72,6 +72,7 @@ Three designs, comparing text of the same age:
 | 840M | AdamW lengthened | 2.847 / 2.852 | 0.140 → 0.148 | **1.06 [1.01, 1.09]** |
 | 840M | Constant LR (Muon step 4,500) | 2.964 / 2.964 | 0.145 → 0.166 | **1.14 [1.10, 1.18]** |
 | 1.6B | Muon shortened | 2.878 / 2.867 | 0.168 → 0.194 | **1.15 [1.11, 1.20]** |
+| 1.6B | AdamW lengthened (AdamW 0.024 lower loss) | 2.780 / 2.805 | 0.201 → 0.204 | 1.01 [0.99, 1.04] |
 | 1.6B | Constant LR (Muon step 3,000) | 2.988 / 2.988 | 0.179 → 0.202 | **1.13 [1.10, 1.16]** |
 
 ### By age of the text (constant LR, exactly matched loss)
@@ -94,6 +95,7 @@ Final held-out loss of the constant-LR runs, AdamW / Muon: 3.043 / 2.995 (405M, 
 |---|---|---|---|---|
 | 405M, AdamW lengthened | 1.25 | 1.32 | 1.00 | 0.94 |
 | 840M, AdamW lengthened | 1.38 | 1.30 | 1.04 | 0.92 |
+| 1.6B, AdamW lengthened | 1.25 [1.16, 1.35] | 1.35 [1.28, 1.42] | 1.02 | 0.86 (2,000–5,000) |
 | 405M, Muon shortened | 1.17 | 1.13 | 1.01 | 1.04 |
 | 840M, Muon shortened | 1.27 | 1.20 | 1.08 | 1.05 |
 | 1.6B, Muon shortened | 1.37 | 1.26 | 1.09 | 1.00 |
@@ -128,13 +130,14 @@ Secrets extracted, AdamW → Muon: 162M f = 64 37.0 → 54.8%, f = 128 72.4 → 
 | 840M | Both at 3,900 steps | 2.951 / 2.878 | 0 → 1.8% (9/0) | 1.4 → 30.2% (146/2) | 19.6 → 61.4% (233/24) | 60.6 → 85.4% (151/27) |
 | 840M | Both at 3,900 steps, seed 1 | 2.938 / 2.861 | 0 → 3.4% (17/0) | 12.2 → 43.4% (171/15) | 54.0 → 76.4% (143/31) | 84.4 → 94.2% (72/23) |
 | 1.6B | Muon shortened | 2.853 / 2.847 | 0 → 8.8% (44/0) | 10.6 → 35.6% (148/23) | 43.6 → 67.8% (175/54) | 81.2 → 88.2% (73/38) |
+| 1.6B | AdamW lengthened | 2.749 / 2.782 | 2.6 → 10.6% (50/10) | 42.2 → 48.6% (114/82) | 84.6 → 81.4% (60/76) | 97.6 → 94.8% (10/24) |
 | 1.6B | Both at 3,600 steps | 2.939 / 2.847 | 1.2 → 8.8% (40/2) | 30.0 → 35.6% (90/62) | 72.0 → 67.8% (74/95) | 94.2 → 88.2% (17/47) |
 | 162M | Muon shortened | 3.087 / 3.075 | 0 → 0% | 0 → 0.4% (2/0) | 0 → 24.0% (120/0) | 0.6 → 70.8% (352/1) |
 | 162M | Both at 4,250 steps | 3.114 / 3.075 | 0 → 0% | 0 → 0.4% (2/0) | 11.4 → 24.0% (92/29) | 67.8 → 70.8% (92/77) |
 
 \*Validation loss on 32 fixed windows (training log).
 
-Secret exposure, AdamW lengthened vs Muon, f = 32: 24.6 → 29.7 bits (405M), 26.4 → 32.6 bits (840M).
+Secret exposure, AdamW lengthened vs Muon, f = 32: 24.6 → 29.7 bits (405M), 26.4 → 32.6 bits (840M), 27.1 → 30.6 bits (1.6B).
 
 ### Longer training (405M, 15,000 steps)
 | f | Secrets extracted | Passages verbatim | Canary ρ |
@@ -192,6 +195,7 @@ Membership ratios measured on planted passages depend on when and how densely th
 | 840M | AdamW lengthened | 1.09 [1.06, 1.12] |
 | 1.6B | Muon shortened | 1.48 [1.42, 1.54] |
 | 1.6B | Both at 3,600 steps | 1.18 [1.15, 1.21] |
+| 1.6B | AdamW lengthened | 1.03 [1.00, 1.05] |
 | 162M | Muon shortened / both at 4,250 steps | 1.15 [1.10, 1.22] / 1.03 [0.99, 1.07] |
 
 Canary memorization of the same configuration under two seeds:
