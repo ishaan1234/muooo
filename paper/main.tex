@@ -94,18 +94,18 @@ At $p=1$ a direction with $\sigma_k=\sigma_1/100$ moves a hundred times less tha
  \node[font=\scriptsize,align=center] at (0.55,-0.32) {shared $\cdots$ specific};
 \end{scope}
 \draw[->] (svd.east)--(1.2,0);
-\node[box,draw=ink,thick] (a) at (4.3,0.75) {momentum ($p\!=\!1$)};
-\node[box,draw=muon,thick] (m) at (4.3,-0.75) {Muon ($p\!=\!0$)};
+\node[box,draw=ink,thick,anchor=west] (a) at (3.5,0.75) {momentum ($p\!=\!1$)};
+\node[box,draw=muon,thick,anchor=west] (m) at (3.5,-0.75) {Muon ($p\!=\!0$)};
 \draw[->] (2.55,0.1)--(a.west); \draw[->] (2.55,-0.1)--(m.west);
-\begin{scope}[shift={(6.0,0.4)}]
+\begin{scope}[shift={(6.6,0.4)}]
  \foreach \i/\h in {0/0.7,1/0.39,2/0.22,3/0.13,4/0.07,5/0.035}{\fill[ink!60] (\i*0.2,0) rectangle ++(0.14,\h);}
 \end{scope}
-\begin{scope}[shift={(6.0,-1.05)}]
+\begin{scope}[shift={(6.6,-1.05)}]
  \foreach \i in {0,...,5}{\fill[muon] (\i*0.2,0) rectangle ++(0.14,0.7);}
 \end{scope}
-\draw[->] (a.east)--(5.95,0.75); \draw[->] (m.east)--(5.95,-0.75);
-\node[font=\scriptsize,text=ink,anchor=west,align=left] at (7.25,0.72) {specific directions\\barely move};
-\node[font=\scriptsize,text=ink,anchor=west,align=left] at (7.25,-0.72) {specific directions\\move fully};
+\draw[->] (a.east)--(6.55,0.75); \draw[->] (m.east)--(6.55,-0.75);
+\node[font=\scriptsize,text=ink,anchor=west,align=left] at (7.85,0.72) {specific directions\\barely move};
+\node[font=\scriptsize,text=ink,anchor=west,align=left] at (7.85,-0.72) {specific directions\\move fully};
 \end{tikzpicture}}
 \caption{Muon equalizes the step along every singular direction of the update, including the small directions that carry passage-specific signal.}
 \label{fig:spectrum}

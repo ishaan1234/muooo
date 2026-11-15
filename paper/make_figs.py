@@ -81,7 +81,7 @@ data = [("405M", "#9bbfe8", [(1.12, 1.07, 1.17), (1.21, 1.12, 1.33), (1.07, 0.99
 for lab, c, d, off in data:
     xs = [j + off for j in range(len(d))]
     ax.errorbar(xs, [v[0] for v in d], yerr=[[v[0] - v[1] for v in d], [v[2] - v[0] for v in d]], fmt="o", color=c, ms=3.8, lw=1.1, capsize=1.6, label=lab)
-unity(ax, -.5, 3.5); ax.set_xticks(range(4)); ax.set_xticklabels(bins, fontsize=6.5); ax.set_ylim(0.68, 1.36)
+unity(ax, -.5, 3.5); ax.set_xticks(range(4)); ax.set_xticklabels(bins, fontsize=6.5); ax.set_ylim(0.58, 1.36)
 ax.set_xlabel("steps since the text was seen"); ax.set_ylabel("Muon ÷ AdamW"); ax.set_title("Same loss, by age")
 ax.legend(loc="lower left", borderaxespad=0.2, ncol=3, columnspacing=0.6, handletextpad=0.1); tag(ax, "d")
 fig.tight_layout(w_pad=1.3); fig.savefig("figs/matched.pdf"); plt.close(fig)
