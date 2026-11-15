@@ -133,7 +133,7 @@ echo "FINISHED $NAME"
 ''')
 os.chmod(os.path.join(S, "run_experiment.sh"), 0o755)
 w(os.path.join(S, "reproduce_numbers.sh"), r'''#!/bin/bash
-# Recompute every number, table and figure of the paper from the included per-run results (CPU only, ~30 min).
+# Recompute every number, table and figure of the paper from the included per-run results (CPU only, a few hours on one core).
 # Writes results/detail/ (the analysis outputs quoted in the paper), paper/tables/*.tex and paper/figs/*.pdf.
 set -euo pipefail
 cd "$(dirname "$0")"

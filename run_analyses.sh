@@ -1,5 +1,5 @@
 #!/bin/bash
-# Every analysis behind the paper's tables and figures, from per-run results (CPU only, about 30 minutes).
+# Every analysis behind the paper's tables and figures, from per-run results (CPU only, a few hours on one core; the commands are independent and can run in parallel).
 #   R=results/hpg/runs OUT=results/detail bash run_analyses.sh      then:  cd paper && python make_tables.py && python make_figs.py
 set -euo pipefail
 R=${R:-results/hpg/runs}; OUT=${OUT:-results/detail}; mkdir -p "$OUT"
