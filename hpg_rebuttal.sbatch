@@ -58,7 +58,7 @@ if [ -n "${TEST_TINY:-}" ]; then  # local smoke test only
   tiny() { echo "$1" | sed -E 's/--n_layer [0-9]+ --n_head [0-9]+ --d_model [0-9]+/--n_layer 1 --n_head 2 --d_model 64/'; }
   for i in "${!JOBS[@]}"; do IFS='|' read -r n s a c x <<< "${JOBS[$i]}"
     [ -n "$s" ] && JOBS[$i]="$n|$((s/250))|$(tiny "$a")|$((c/250))|$x"; done
-  REFARGS=$(tiny "$REFARGS"); REFSTEPS=20; PROBE_STEP=10
+  REFARGS=$(tiny "$REFARGS"); REFSTEPS=20; PROBE_STEP=10; NPG=3
   HF="0,1,2"; CKEVERY=4; NNON=20; NUNSEEN=10; COVER=30
 fi
 IFS='|' read -r NAME STEPS ARGS CK0 SELF <<< "${JOBS[$ID]}"
