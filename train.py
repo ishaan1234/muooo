@@ -14,12 +14,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--data", required=True, help="dir with train.bin, val.bin (uint16)")
 ap.add_argument("--canaries", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--opt", choices=["adamw", "muon"], required=True)
+ap.add_argument("--opt", choices=["adamw", "muon", "lion"], required=True)
 ap.add_argument("--lr", type=float, required=True)
 ap.add_argument("--wd", type=float, default=0.1)
 ap.add_argument("--spectral_p", type=float, default=0.0)
 ap.add_argument("--spectral_gram", action="store_true", help="fast Gram-matrix path for 0 < spectral_p < 1")
 ap.add_argument("--muon_on", choices=["all", "attn", "mlp"], default="all")
+ap.add_argument("--spectral_exact", action="store_true", help="p = 0 by exact polar factor instead of Newton-Schulz")
+ap.add_argument("--hidden_lr_mult", type=float, default=1.0, help="Lion: learning-rate multiplier for the block matrices")
+ap.add_argument("--exclude", default="", help=".npy of window starts in train.bin that no training window may overlap "
+                "(reference models for calibrated membership inference)")
 ap.add_argument("--steps", type=int, required=True)
 ap.add_argument("--batch", type=int, default=64, help="sequences per DATA micro-batch (defines data order)")
 ap.add_argument("--chunk", type=int, default=0, help="COMPUTE chunk: split each data micro-batch into "
@@ -52,7 +56,10 @@ scaler = torch.amp.GradScaler("cuda", enabled=dev == "cuda" and not BF16)  # fp1
 cfg = GPTConfig(seq_len=a.seq, n_layer=a.n_layer, n_head=a.n_head, d_model=a.d_model)
 model = GPT(cfg).to(dev)
 opts = build_optimizers(model, a.opt, a.lr, a.wd, spectral_p=a.spectral_p, muon_on=a.muon_on,
-                        spectral_gram=a.spectral_gram)
+                        spectral_gram=a.spectral_gram, spectral_exact=a.spectral_exact, hidden_lr_mult=a.hidden_lr_mult)
+for o in opts:
+    for gr in o.param_groups:
+        gr["base_lr"] = gr["lr"]          # the schedule multiplies each group's own base rate
 fwd = torch.compile(model) if a.compile else model
 train = np.memmap(os.path.join(a.data, "train.bin"), dtype=np.uint16, mode="r")
 val = np.memmap(os.path.join(a.data, "val.bin"), dtype=np.uint16, mode="r")
@@ -62,12 +69,23 @@ sched = schedule_by_step(cset)
 B, T = a.batch, a.seq
 assert a.chunk == 0 or B % a.chunk == 0, "--batch must be divisible by --chunk"
 nseq_step = B * a.accum
+EXCL = np.sort(np.load(a.exclude)).astype(np.int64) if a.exclude else None
+
+
+def clash(offs):
+    """windows [o, o+T] that overlap any excluded window [e, e+T]"""
+    i = np.searchsorted(EXCL, offs - T)
+    return (i < len(EXCL)) & (EXCL[np.minimum(i, len(EXCL) - 1)] <= offs + T)
 
 
 def batch_at(step, micro):
     """Deterministic random windows (same for every optimiser) + canary insertions."""
     g = np.random.default_rng([a.seed, step, micro])
     offs = g.integers(0, len(train) - T - 1, B)
+    if EXCL is not None:
+        bad = clash(offs)
+        while bad.any():
+            offs[bad] = g.integers(0, len(train) - T - 1, int(bad.sum())); bad = clash(offs)
     buf = np.stack([train[o: o + T + 1] for o in offs]).astype(np.int64)
     # canaries for this optimiser step are spread over its micro-batches
     ids = [ci for k, ci in enumerate(sched.get(step, [])) if k % a.accum == micro]
@@ -131,9 +149,10 @@ if a.resume:
     src = next((s for s in cands if os.path.exists(s)), None)
     if src:
         st = torch.load(src, map_location=dev, weights_only=False)
-        dflt = dict(muon_on="all", spectral_gram=False)  # options that older saved states do not contain
+        dflt = dict(muon_on="all", spectral_gram=False, spectral_exact=False, hidden_lr_mult=1.0, exclude="")
         for k in ("opt", "lr", "steps", "batch", "accum", "seq", "n_layer", "n_head", "d_model", "seed", "spectral_p",
-                  "spectral_gram", "wd", "muon_on", "warmup_frac", "decay_frac"):
+                  "spectral_gram", "wd", "muon_on", "warmup_frac", "decay_frac", "spectral_exact", "hidden_lr_mult",
+                  "exclude"):
             old = st["args"].get(k, dflt.get(k))
             assert old == vars(a)[k], f"resume mismatch on --{k}: {old} vs {vars(a)[k]}"
         model.load_state_dict(st["model"])
@@ -152,7 +171,7 @@ for step in range(start_step, a.steps):
     m = lr_mult(step)
     for o in opts:
         for gr in o.param_groups:
-            gr["lr"] = a.lr * m
+            gr["lr"] = gr.get("base_lr", a.lr) * m
     ch = a.chunk or B
     nch = B // ch
     for micro in range(a.accum):

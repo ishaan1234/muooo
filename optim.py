@@ -5,6 +5,10 @@ Muon is applied to 2D hidden matrices (attention + MLP); embeddings, LM head and
   p = 0  -> orthogonalised (Muon,   U V^T)
   p = 1  -> raw momentum direction  (U S V^T, rescaled to the same RMS)
 Intermediate p uses an exact SVD (slower; for ablations only).
+`spectral_exact` with p = 0 computes U V^T exactly (float64 Gram eigendecomposition) instead of Newton-Schulz,
+so the whole dial can be run with one numerical method.
+Lion (Chen et al., 2023) is available for the hidden matrices as a contrast: it flattens the update entry by entry
+(sign) rather than along singular directions.
 """
 import torch
 
@@ -32,10 +36,10 @@ def newton_schulz(G, steps=5):
 
 class Muon(torch.optim.Optimizer):
     def __init__(self, params, lr=1e-3, weight_decay=0.1, momentum=0.95, nesterov=True,
-                 ns_steps=5, spectral_p=0.0, spectral_gram=False):
+                 ns_steps=5, spectral_p=0.0, spectral_gram=False, spectral_exact=False):
         super().__init__(params, dict(lr=lr, weight_decay=weight_decay, momentum=momentum,
                                       nesterov=nesterov, ns_steps=ns_steps, spectral_p=spectral_p,
-                                      spectral_gram=spectral_gram))
+                                      spectral_gram=spectral_gram, spectral_exact=spectral_exact))
 
     @torch.no_grad()
     def step(self):
@@ -50,9 +54,10 @@ class Muon(torch.optim.Optimizer):
                 buf.lerp_(p.grad, 1 - g["momentum"])
                 d = p.grad.lerp(buf, g["momentum"]) if g["nesterov"] else buf
                 sp = g["spectral_p"]
-                if sp == 0.0:
+                exact = g.get("spectral_exact", False)
+                if sp == 0.0 and not exact:
                     u = newton_schulz(d, g["ns_steps"])
-                elif g.get("spectral_gram"):
+                elif g.get("spectral_gram") or exact:
                     # U S^p V^T = (M M^T)^((p-1)/2) M via a float64 eigendecomposition of the small Gram
                     # matrix: same result as the SVD path, much faster for large matrices.
                     Md = d.double()
@@ -67,7 +72,7 @@ class Muon(torch.optim.Optimizer):
                 else:
                     U, S, Vh = torch.linalg.svd(d.float(), full_matrices=False)
                     u = (U * S.pow(sp)) @ Vh
-                if sp != 0.0:
+                if sp != 0.0 or exact:
                     # rescale to the RMS an orthogonal matrix of this shape would have
                     u = u * (min(d.shape) ** 0.5 / (u.norm() + 1e-12))
                     u = u.to(p.dtype)
@@ -77,15 +82,37 @@ class Muon(torch.optim.Optimizer):
                 p.add_(u, alpha=-g["lr"] * scale)
 
 
+class Lion(torch.optim.Optimizer):
+    """Lion: p -= lr * sign(b1 * m + (1 - b1) * g); m <- b2 * m + (1 - b2) * g; decoupled weight decay."""
+    def __init__(self, params, lr=1e-4, weight_decay=1.0, betas=(0.9, 0.99)):
+        super().__init__(params, dict(lr=lr, weight_decay=weight_decay, betas=betas))
+
+    @torch.no_grad()
+    def step(self):
+        for g in self.param_groups:
+            b1, b2 = g["betas"]
+            for p in g["params"]:
+                if p.grad is None:
+                    continue
+                st = self.state[p]
+                if "m" not in st:
+                    st["m"] = torch.zeros_like(p)
+                m = st["m"]
+                u = (m * b1 + p.grad * (1 - b1)).sign_()
+                p.mul_(1 - g["lr"] * g["weight_decay"])
+                p.add_(u, alpha=-g["lr"])
+                m.lerp_(p.grad, 1 - b2)
+
+
 MUON_ON = {"all": ("qkv", "proj", "fc", "fc2"), "attn": ("qkv", "proj"), "mlp": ("fc", "fc2")}
 
 
 def build_optimizers(model, opt, lr, wd, betas=(0.9, 0.95), spectral_p=0.0, xla=False, muon_on="all",
-                     spectral_gram=False):
+                     spectral_gram=False, spectral_exact=False, hidden_lr_mult=1.0):
     """muon_on restricts which hidden matrices Muon updates (the rest go to AdamW) for ablations."""
     hidden, other_decay, other_nodecay = [], [], []
     for n, p in model.named_parameters():
-        if p.ndim == 2 and n.startswith("blocks.") and (opt == "adamw" or n.split(".")[-2] in MUON_ON[muon_on]):
+        if p.ndim == 2 and n.startswith("blocks.") and (opt != "muon" or n.split(".")[-2] in MUON_ON[muon_on]):
             hidden.append(p)
         elif p.ndim == 2:
             other_decay.append(p)  # embedding, head
@@ -100,6 +127,10 @@ def build_optimizers(model, opt, lr, wd, betas=(0.9, 0.95), spectral_p=0.0, xla=
         adam_groups.insert(0, dict(params=hidden, weight_decay=wd))
         return [AdamWcls(adam_groups, lr=lr, betas=betas, eps=1e-8)]
     if opt == "muon":
-        return [Muon(hidden, lr=lr, weight_decay=wd, spectral_p=spectral_p, spectral_gram=spectral_gram),
+        return [Muon(hidden, lr=lr, weight_decay=wd, spectral_p=spectral_p, spectral_gram=spectral_gram,
+                     spectral_exact=spectral_exact),
+                AdamWcls(adam_groups, lr=lr, betas=betas, eps=1e-8)]
+    if opt == "lion":  # hidden matrices: Lion at lr * hidden_lr_mult with lr * wd kept equal to AdamW's
+        return [Lion(hidden, lr=lr * hidden_lr_mult, weight_decay=wd / hidden_lr_mult),
                 AdamWcls(adam_groups, lr=lr, betas=betas, eps=1e-8)]
     raise ValueError(opt)

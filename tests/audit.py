@@ -78,16 +78,29 @@ check("canaries: --window puts every insertion in the last WINDOW steps, same to
 src = open("train.py").read()
 fn = re.search(r"def batch_at\(step, micro\):.*?return buf\[:, :-1\], buf\[:, 1:\]\n", src, re.S).group(0)
 class A_: pass
-def make_batch_at(seed, cset):
+clash_src = re.search(r"def clash\(offs\):.*?<= offs \+ T\)\n", src, re.S).group(0)
+def make_batch_at(seed, cset, excl=None):
     a = A_(); a.seed, a.accum = seed, ACC
     ns = dict(np=np, torch=torch, a=a, train=np.memmap(os.path.join(D, "train.bin"), dtype=np.uint16, mode="r"),
-              T=T, B=B, sched=can.schedule_by_step(cset), cset=cset, dev="cpu")
-    exec(fn, ns); return ns["batch_at"]
+              T=T, B=B, sched=can.schedule_by_step(cset), cset=cset, dev="cpu", EXCL=excl)
+    exec(clash_src, ns); exec(fn, ns); return ns["batch_at"]
 bat = make_batch_at(0, cs)
 x1, y1 = bat(7, 1); x2, y2 = bat(7, 1)
 check("batches: deterministic", (x1 == x2).all() and (y1 == y2).all())
 check("batches: targets are inputs shifted by one", (x1[:, 1:] == y1[:, :-1]).all())
 check("batches: different seed gives different data", not (make_batch_at(1, cs)(7, 1)[0] == x1).all())
+# --exclude (reference models): no training window may overlap an excluded window; without it, batches are unchanged
+offs_all = np.concatenate([np.random.default_rng([0, st, m]).integers(0, len(train) - T - 1, B) for st in range(20) for m in range(ACC)])
+excl = np.sort(offs_all[::3])
+ok = True
+for st in range(20):
+    for m in range(ACC):
+        bx = make_batch_at(0, cs, excl)(st, m)[0].numpy()
+        for row in bx:     # locate each row in train.bin by its first 16 tokens and test the distance to excluded starts
+            cand = np.flatnonzero(train[: len(train) - T] == row[0])
+            pos = [c for c in cand if (train[c:c + 16] == row[:16]).all()]
+            if pos and np.min(np.abs(excl - pos[0])) <= T: ok = False
+check("batches: --exclude keeps every training window off the excluded windows", ok)
 count = np.zeros(len(C), int)
 for s in range(STEPS):
     for m in range(ACC):
