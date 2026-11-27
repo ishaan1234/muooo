@@ -29,6 +29,9 @@ def run(cmd):
 
 
 W = tempfile.mkdtemp(prefix="audit_")
+if not os.environ.get("AUDIT_KEEP"):          # the work directory holds ~1.7 GB of test runs; remove it on exit
+    import atexit, shutil
+    atexit.register(shutil.rmtree, W, ignore_errors=True)
 D = os.path.join(W, "data"); os.makedirs(D)
 rng = np.random.default_rng(0)
 EOT = 50256
