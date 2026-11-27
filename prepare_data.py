@@ -1,9 +1,11 @@
 """Tokenise FineWeb-Edu (sample-10BT) with GPT-2 BPE into uint16 .bin files.
 
-Document-level split (so held-out canary passages never appear in training):
-  train.bin   : first --train_tokens tokens
+Document-level split, in stream order (no document is split across files; the last document of each file is cut):
+  heldout.bin : first --heldout_tokens tokens (canary source pool)
   val.bin     : next --val_tokens
-  heldout.bin : next --heldout_tokens (canary source pool)
+  train.bin   : next --train_tokens
+FineWeb-Edu repeats some text across documents, so a held-out passage can still occur in train.bin
+(audit_data.py finds the 64-token continuation of 3.9% of the planted passages there).
 """
 import argparse, os
 import numpy as np

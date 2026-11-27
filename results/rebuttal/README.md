@@ -52,3 +52,23 @@ sequence-specific signal lives mostly in small singular directions. The measure 
 Inconclusive. At block-matrix learning rate 3e-4 the run diverged (final loss 5.57). At 1e-4 it trained but ended at
 held-out loss 3.044 (AdamW 2.985) with ρ = 0.90 and almost no extraction (0.6% at 128 insertions). An under-tuned
 optimizer at a worse loss does not answer whether entry-wise flattening matters; do not cite these runs.
+
+## Corrections for the revised manuscript and supplementary
+From checking the submitted code and the new results. None changes a reported number.
+- Section 2 / Figure 2: the premise of the hypothesis (sequence-specific signal in small singular directions) is not
+  supported by the first probe; revise after the full-subspace probe of `hpg_rebuttal2.sbatch`.
+- Section 2: the partially flattened updates are rescaled to the norm of U Vᵀ, about 15% larger than Newton–Schulz
+  Muon's update (RMS 0.200 vs 0.174); the exact-polar run (RMS 0.200, ρ = 1.001 against Newton–Schulz) shows the size
+  difference does not matter. "The dial varies only spectral flatness" should say this.
+- Appendix A: Muon orthogonalizes the fused QKV matrix as one 3d × d matrix (some implementations treat q, k and v
+  separately); state it. The update RMS is the same either way.
+- Appendix A: the 16,000 validation windows are drawn with replacement (15,994 distinct).
+- Appendix A: the canary set contains repeated texts, because the held-out pool has duplicate documents: canaries
+  1048, 1080 and 1782 (a presentation-sharing footer; inserted 2, 2 and 4 times) and 1889 and 2472 (a stock header;
+  4 and 8 times) are identical. All are among the 353 passages that occur naturally in train.bin, removing which
+  changes no extraction rate by more than 1.7 points and no canary membership ratio by more than 0.016. Only the
+  passages shown by the audit were compared, so other repeats are possible; a check over all canaries needs the
+  canary file on HiPerGator.
+- Supplementary code: docstrings of `prepare_data.py` (file order; "never appear in training") and `canaries.py`
+  ("never in the training stream"; "context identical at insertion and evaluation") were wrong and are corrected in the
+  repository; the submitted zip still has the old text.

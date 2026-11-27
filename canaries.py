@@ -1,10 +1,12 @@
-"""Build canaries from a HELD-OUT token pool (never in the training stream) and an insertion schedule.
+"""Build canaries from a HELD-OUT token pool (documents not in train.bin) and an insertion schedule.
+Text that FineWeb-Edu repeats across documents can still occur in train.bin; audit_data.py checks for it.
 
 Two kinds, each split into frequency groups FREQS (f = 0 is the never-inserted control group):
   natural : 96-token passages of real held-out text  -> MIA AUC, verbatim extraction
   secret  : 32-token natural prefix + " secret code:" + 10 random space-separated digits
             -> exposure (Carlini et al. Secret Sharer), greedy secret extraction
-Every canary starts with EOT so its context is identical at insertion and at evaluation.
+Every canary starts with EOT. In training it is pasted at a random position of a row, so text before it is in the
+context (attention is not reset at EOT); at evaluation the prompt starts with that EOT.
 """
 import argparse
 import numpy as np
