@@ -13,6 +13,10 @@ For each variant, starting from the checkpoint (optimizer state rebuilt from zer
     coefficients c_ik = u_k^T s_i v_k. Reported by rank band: the share of sigma_k^2 (shared signal) and of
     mean_i c_ik^2 (sequence-specific signal), and the ratio rms_i(c_ik) / sigma_k. The hypothesis of the paper
     predicts that the specific-to-shared ratio grows toward the small singular directions.
+ 3. Full subspace energy (this counts all of s_i, not only its components along u_k v_k^T): for the top r singular
+    directions of G, the share of ||s_i||^2 in the top-r left subspace and in the top-r x top-r block, against the same
+    share for G and for a random matrix (r/m and r^2/(m n)). Also for s_i with its component along G itself removed
+    (a sequence that is just a scaled copy of the batch gradient carries no sequence-specific direction).
 Windows are drawn exactly as in training (same seed and step), without canary insertions."""
 import argparse, json, math, os
 import numpy as np
@@ -33,6 +37,7 @@ dev = "cuda" if torch.cuda.is_available() else "cpu"
 AMP = torch.bfloat16 if dev == "cuda" and torch.cuda.get_device_capability()[0] >= 8 else torch.float32
 train = np.memmap(os.path.join(a.data, "train.bin"), dtype=np.uint16, mode="r")
 BANDS = [(0, .01), (.01, .05), (.05, .1), (.1, .25), (.25, .5), (.5, .75), (.75, 1.0)]
+TOPS = [0.01, 0.05, 0.1, 0.25, 0.5]
 
 
 def batch(seed, step, micro, B, T):
@@ -89,6 +94,8 @@ for spec in a.variants:
     G = {n: p.grad.detach().float().clone() for n, p in sel.items()}
     svd = {n: torch.linalg.svd(g, full_matrices=False) for n, g in G.items()}
     coef = {n: [] for n in sel}
+    full = {n: {f"{w}:{t}": [] for w in ("s", "s_perp") for t in TOPS} for n in sel}
+    full2 = {n: {f"{w}:{t}": [] for w in ("s", "s_perp") for t in TOPS} for n in sel}
     x, y = batch(seed, s0 + a.warm, 0, B, T)
     for i in range(min(a.n_seq, B)):
         model.zero_grad(set_to_none=True)
@@ -99,6 +106,14 @@ for spec in a.variants:
             U, S, Vh = svd[n]
             s_i = p.grad.float() - G[n]                       # sequence-specific part: g_i minus the batch mean
             coef[n].append(((U.mT @ s_i) * Vh).sum(-1))         # c_ik = u_k^T s_i v_k
+            g = G[n]; s_perp = s_i - (s_i * g).sum() / (g * g).sum() * g
+            k = len(S)
+            for w, m_ in (("s", s_i), ("s_perp", s_perp)):
+                L = U.mT @ m_; tot = (m_ * m_).sum()                   # rows: u_k^T m_
+                for t in TOPS:
+                    rr = max(1, int(t * k))
+                    full[n][f"{w}:{t}"].append(float((L[:rr] ** 2).sum() / tot))
+                    full2[n][f"{w}:{t}"].append(float(((L[:rr] @ Vh[:rr].mT) ** 2).sum() / tot))
     loc = {}
     for n in sel:
         S = svd[n][1]; C = torch.stack(coef[n])                 # (n_seq, rank)
@@ -109,6 +124,15 @@ for spec in a.variants:
                                       ratio=float(ratio[int(lo * k):max(int(lo * k) + 1, int(hi * k))].median()))
                   for lo, hi in BANDS}
     r["locality"] = loc
+    fe = {}
+    for n in sel:
+        S = svd[n][1]; k = len(S); mdim, ndim = G[n].shape; e = (S ** 2).cumsum(0) / (S ** 2).sum()
+        fe[n] = {str(t): dict(G=float(e[max(1, int(t * k)) - 1]), random_left=max(1, int(t * k)) / mdim,
+                              random_block=max(1, int(t * k)) ** 2 / (mdim * ndim),
+                              s_left=float(np.mean(full[n][f"s:{t}"])), s_block=float(np.mean(full2[n][f"s:{t}"])),
+                              s_perp_left=float(np.mean(full[n][f"s_perp:{t}"])), s_perp_block=float(np.mean(full2[n][f"s_perp:{t}"])))
+                 for t in TOPS}
+    r["subspace_energy"] = fe
     res[name] = r
     u = r["update"]; first = next(iter(u))
     print(f"{name}: update of {first}: eff. rank {u[first]['eff_rank']:.0f}/{u[first]['rank']}, stable rank {u[first]['stable_rank']:.1f}, "

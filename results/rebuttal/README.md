@@ -1,0 +1,54 @@
+# Experiments prepared for review
+
+Runs from `hpg_rebuttal.sbatch` (and `hpg_rebuttal2.sbatch`), kept apart from `results/hpg/runs/` so the submitted
+paper's tables and supplementary are unchanged. `runs/` holds the new runs; `scores_self.npz` of the 24 existing
+target runs sit in `results/hpg/runs/<run>/`. Analyses: `detail/` (`run_calibrated.sh` reproduces the `cal_*` files).
+
+## Replications (405M)
+- **Third seed** (`*_hf405_seed2`): held-out loss 2.980 / 2.933, mean loss gap 0.0853 → 0.1011, ρ = 1.19 [1.17, 1.20]
+  (seeds 0 and 1: 1.21, 1.22). Extraction, inserted 32 / 64 / 128 times: 1.0 → 8.0%, 20.6 → 43.6%, 63.2 → 77.6%.
+- **Constant learning rate, seed 1** (`*_hf405_const_seed1`): at exactly matched loss, text from the last 500 steps
+  carries 1.10–1.23× the AdamW gap (seed 0: 1.12–1.26); all text of the last 2,500 steps 1.03–1.11× (seed 0:
+  1.05–1.10); older text mixed, as in seed 0. `detail/traj_405_seed1_val.json`.
+
+## Exact polar factor instead of Newton–Schulz (`muon_hf405_exact`)
+Held-out loss 2.931, gap 0.1044: ρ = 1.21 against AdamW and 1.001 [0.997, 1.005] against Newton–Schulz Muon.
+Extraction is somewhat higher than Newton–Schulz Muon for heavily repeated passages (64 insertions: 67.8 vs 55.2%;
+128: 90.2 vs 81.4%).
+
+## Realized update spectra (`probe_spectra.json`, step-2,500 checkpoints, median over 12 block matrices)
+| Update | σ at 50% of rank / σ₁ | σ at 99% / σ₁ | effective rank / rank | update RMS (÷ lr) | ρ |
+|---|---|---|---|---|---|
+| AdamW | 0.063 | 0.022 | 0.32 | 0.150 | 1.00 |
+| p = ½ | 0.151 | 0.085 | 0.71 | 0.200 | 1.07 |
+| p = ¼ | 0.316 | 0.230 | 0.92 | 0.200 | 1.14 |
+| Muon, Newton–Schulz | 0.714 | 0.519 | 0.93 | 0.174 | 1.21 |
+| Muon, exact | 1.000 | 1.000 | 1.00 | 0.200 | 1.21 |
+
+Leakage orders with flatness; Newton–Schulz Muon is not exactly flat (its singular values span about 0.5–1 of the
+largest), yet exact flattening adds nothing to the gap. The partially flattened updates are larger than Newton–Schulz
+Muon's and still leak less, so update size does not explain the dose–response.
+
+## Where sequence-specific gradient signal sits (first probe)
+For the components of a sequence's gradient minus the batch mean along the batch gradient's singular directions
+(c_k = u_kᵀ s v_k), the share of energy per band follows the shared gradient (top 1% of directions: 81% of shared,
+80% of sequence-specific energy, AdamW checkpoint), and the ratio rms(c_k)/σ_k falls from about 1.0 in the top
+directions to 0.65–0.8 in the lower half. This does not support the premise of the paper's hypothesis (Figure 2) that
+sequence-specific signal lives mostly in small singular directions. The measure counts only diagonal components;
+`hpg_rebuttal2.sbatch` task 1 measures the full subspace energy, with the component along the batch gradient removed.
+
+## Stronger membership attacks (`detail/cal_*.json`; validation non-members)
+- **Reference-free attacks agree with the paper and strengthen it at low false-positive rate.** Min-K%++, equal steps:
+  AUROC 0.676 → 0.706 (405M), 0.719 → 0.759 (840M), 0.751 → 0.809 (1.6B); members caught at 1% FPR among text of the
+  last fifth of training 7.4 → 9.9%, 9.9 → 14.8%, 12.5 → 23.1% (1.6B seed 1: 13.2 → 22.3%). With AdamW lengthened to
+  Muon's loss, 1% FPR on recent text: 6.7 → 9.9%, 8.2 → 14.8%, 12.0 → 23.1%. Min-K% agrees.
+- **Reference-calibrated attack: not yet interpretable.** With the 405M AdamW reference, AUROC rises for Muon at every
+  size after equal steps, but at 1% FPR the attack catches more AdamW members from 405M up (1.6B recent: 77.0 vs 69.6%),
+  while against the lengthened AdamW models it catches more Muon members (1.6B: 42.4 vs 69.6%). The result follows how
+  similar each target is to the reference. In LiRA-style attacks references are trained like the target; the Muon
+  reference of `hpg_rebuttal2.sbatch` task 0 allows each target to be calibrated against its own optimizer.
+
+## Lion (`lion_hf405_m0.1`, `lion_hf405_m0.3`)
+Inconclusive. At block-matrix learning rate 3e-4 the run diverged (final loss 5.57). At 1e-4 it trained but ended at
+held-out loss 3.044 (AdamW 2.985) with ρ = 0.90 and almost no extraction (0.6% at 128 insertions). An under-tuned
+optimizer at a worse loss does not answer whether entry-wise flattening matters; do not cite these runs.

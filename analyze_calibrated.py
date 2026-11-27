@@ -1,8 +1,10 @@
 """Stronger membership attacks on ordinary training text, AdamW vs Muon.
-usage: python analyze_calibrated.py A_DIR B_DIR REF_SCORES.npz [--boot 1000] [--json out.json]
+usage: python analyze_calibrated.py A_DIR B_DIR REF_SCORES.npz [--ref_b REF_B.npz] [--boot 1000] [--json out.json]
 
 A_DIR / B_DIR hold natural_big.npz (eval_natural.py) and scores_self.npz (score_windows.py on the run's own
-checkpoint); REF_SCORES is score_windows.py on a reference model that trained on none of the scored windows.
+checkpoint); REF_SCORES is score_windows.py on a reference model that trained on none of the scored windows. With --ref_b, run B is
+calibrated against its own reference (e.g. a reference trained with B's optimizer, as in LiRA, where references are
+trained like the target); otherwise both runs use REF_SCORES.
 Attack scores (higher = member):
   loss     -nll                       (the plain attack used in the paper)
   ref      -(nll - nll_reference)     (reference-calibrated loss; Carlini et al., 2021; Carlini et al., 2022)
@@ -17,10 +19,11 @@ import numpy as np
 
 ap = argparse.ArgumentParser()
 ap.add_argument("a"); ap.add_argument("b"); ap.add_argument("ref")
+ap.add_argument("--ref_b", default="")
 ap.add_argument("--boot", type=int, default=1000)
 ap.add_argument("--json", default="")
 args = ap.parse_args()
-REF = np.load(args.ref)
+REF_A = np.load(args.ref); REF_B = np.load(args.ref_b) if args.ref_b else REF_A
 
 
 def lookup(offs, table_offs, vals):
@@ -29,7 +32,7 @@ def lookup(offs, table_offs, vals):
     return vals[i]
 
 
-def load(d):
+def load(d, REF):
     z = np.load(os.path.join(d, "natural_big.npz")); s = np.load(os.path.join(d, "scores_self.npz"))
     assert int(s["step"]) == int(z["steps_total"])
     r = dict(keys=z["keys"], S=int(z["steps_total"]))
@@ -44,7 +47,7 @@ def load(d):
     return r
 
 
-A, B = load(args.a), load(args.b)
+A, B = load(args.a, REF_A), load(args.b, REF_B)
 paired = A["keys"].shape == B["keys"].shape and (A["keys"] == B["keys"]).all()
 ageA, ageB = A["S"] - A["keys"][:, 0], B["S"] - B["keys"][:, 0]
 if paired:
@@ -68,7 +71,7 @@ def stats(pos, neg):
     return np.array([auroc(pos, neg), tpr(pos, neg, 0.01), tpr(pos, neg, 0.001)])
 
 
-out = dict(a=args.a, b=args.b, paired=paired, results={})
+out = dict(a=args.a, b=args.b, ref_a=args.ref, ref_b=args.ref_b or args.ref, paired=bool(paired), results={})
 rng = np.random.default_rng(0)
 print(f"A = {args.a}\nB = {args.b}\n{'paired' if paired else 'different windows, same ages'}")
 print(f"{'attack':7s} {'non-members':10s} {'text':7s} | AUROC A -> B [diff CI] | TPR@1% A -> B [diff CI] | TPR@0.1% A -> B [diff CI]")
