@@ -40,6 +40,8 @@ cset = torch.load(a.canaries, weights_only=False)
 assert cset["total_steps"] == A["steps"], "canary file does not match this run"
 sched = schedule_by_step(cset)
 B, T, ACC, SEED = A["batch"], A["seq"], A["accum"], A["seed"]
+NTRAIN = A.get("train_tokens", 0) or len(train)    # the run drew its windows from train.bin[:NTRAIN]
+assert NTRAIN <= len(train), "the run used more of train.bin than this data directory has"
 DONE_STEPS = int(ck["step"])            # steps this checkpoint has trained (= the run length for a final checkpoint)
 hi = a.max_step or DONE_STEPS
 sel = np.random.default_rng(777)            # which (step, micro, row) to test: same for every run
@@ -49,7 +51,7 @@ rowpick = [sel.permutation(B)[: a.rows] for _ in steps]
 keys, offs_m = [], []
 for s, m, rp in zip(steps, micros, rowpick):
     g = np.random.default_rng([SEED, int(s), int(m)])          # identical to train.py batch_at
-    offs = g.integers(0, len(train) - T - 1, B)
+    offs = g.integers(0, NTRAIN - T - 1, B)
     ids = [ci for k, ci in enumerate(sched.get(int(s), [])) if k % ACC == m]
     crow = set(g.choice(B, size=len(ids), replace=False).tolist()) if ids else set()
     for r in rp:
@@ -61,7 +63,7 @@ unseen = np.zeros(0, dtype=np.int64)
 cover = max(a.cover_steps, A["steps"])
 if a.n_unseen:
     # every window start the run drew (and would draw up to cover_steps); a window covers tokens [o, o + T]
-    allo = np.sort(np.concatenate([np.random.default_rng([SEED, s, m]).integers(0, len(train) - T - 1, B)
+    allo = np.sort(np.concatenate([np.random.default_rng([SEED, s, m]).integers(0, NTRAIN - T - 1, B)
                                    for s in range(cover) for m in range(ACC)]))
     first_free = allo[:-1] + T + 1                 # first token after window i
     room = allo[1:] - first_free - (T + 1)         # >= 0: a whole window fits before the next one starts
@@ -85,7 +87,7 @@ def nll(src, offs):
 mem, non = nll(train, offs_m), nll(val, nv)
 uns = nll(train, unseen) if len(unseen) else np.zeros(0, dtype=np.float32)
 np.savez(a.out, keys=np.array(keys), member_offs=np.array(offs_m), member_nll=mem, nonmember_nll=non, val_offs=nv,
-         unseen_offs=unseen, unseen_nll=uns, cover_steps=cover, steps_total=DONE_STEPS, run_steps=A["steps"], seed=SEED)
+         unseen_offs=unseen, unseen_nll=uns, cover_steps=cover, steps_total=DONE_STEPS, run_steps=A["steps"], seed=SEED, n_train=NTRAIN)
 print(f"{a.ckpt}: {len(mem)} member windows, mean NLL {mem.mean():.4f}; non-members {non.mean():.4f}; "
       f"gap {non.mean() - mem.mean():+.4f}" +
       (f"; unseen train windows {len(uns)}, NLL {uns.mean():.4f}, gap {uns.mean() - mem.mean():+.4f}" if len(uns) else ""))

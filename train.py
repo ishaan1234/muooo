@@ -22,6 +22,8 @@ ap.add_argument("--spectral_gram", action="store_true", help="fast Gram-matrix p
 ap.add_argument("--muon_on", choices=["all", "attn", "mlp"], default="all")
 ap.add_argument("--spectral_exact", action="store_true", help="p = 0 by exact polar factor instead of Newton-Schulz")
 ap.add_argument("--hidden_lr_mult", type=float, default=1.0, help="Lion: learning-rate multiplier for the block matrices")
+ap.add_argument("--train_tokens", type=int, default=0, help="train only on the first N tokens of train.bin (0 = all); "
+                "eval_natural.py and analyze_detail.py read it from the checkpoint")
 ap.add_argument("--exclude", default="", help=".npy of window starts in train.bin that no training window may overlap "
                 "(reference models for calibrated membership inference)")
 ap.add_argument("--steps", type=int, required=True)
@@ -63,6 +65,8 @@ for o in opts:
 fwd = torch.compile(model) if a.compile else model
 train = np.memmap(os.path.join(a.data, "train.bin"), dtype=np.uint16, mode="r")
 val = np.memmap(os.path.join(a.data, "val.bin"), dtype=np.uint16, mode="r")
+assert a.train_tokens <= len(train), f"--train_tokens {a.train_tokens} exceeds train.bin ({len(train)} tokens)"
+NTRAIN = a.train_tokens or len(train)       # windows are drawn from train.bin[:NTRAIN]
 cset = torch.load(a.canaries, weights_only=False)
 assert cset["total_steps"] == a.steps, "canary schedule built for a different step count"
 sched = schedule_by_step(cset)
@@ -81,11 +85,11 @@ def clash(offs):
 def batch_at(step, micro):
     """Deterministic random windows (same for every optimiser) + canary insertions."""
     g = np.random.default_rng([a.seed, step, micro])
-    offs = g.integers(0, len(train) - T - 1, B)
+    offs = g.integers(0, NTRAIN - T - 1, B)
     if EXCL is not None:
         bad = clash(offs)
         while bad.any():
-            offs[bad] = g.integers(0, len(train) - T - 1, int(bad.sum())); bad = clash(offs)
+            offs[bad] = g.integers(0, NTRAIN - T - 1, int(bad.sum())); bad = clash(offs)
     buf = np.stack([train[o: o + T + 1] for o in offs]).astype(np.int64)
     # canaries for this optimiser step are spread over its micro-batches
     ids = [ci for k, ci in enumerate(sched.get(step, [])) if k % a.accum == micro]
@@ -149,10 +153,10 @@ if a.resume:
     src = next((s for s in cands if os.path.exists(s)), None)
     if src:
         st = torch.load(src, map_location=dev, weights_only=False)
-        dflt = dict(muon_on="all", spectral_gram=False, spectral_exact=False, hidden_lr_mult=1.0, exclude="")
+        dflt = dict(muon_on="all", spectral_gram=False, spectral_exact=False, hidden_lr_mult=1.0, exclude="", train_tokens=0)
         for k in ("opt", "lr", "steps", "batch", "accum", "seq", "n_layer", "n_head", "d_model", "seed", "spectral_p",
                   "spectral_gram", "wd", "muon_on", "warmup_frac", "decay_frac", "spectral_exact", "hidden_lr_mult",
-                  "exclude"):
+                  "exclude", "train_tokens"):
             old = st["args"].get(k, dflt.get(k))
             assert old == vars(a)[k], f"resume mismatch on --{k}: {old} vs {vars(a)[k]}"
         model.load_state_dict(st["model"])

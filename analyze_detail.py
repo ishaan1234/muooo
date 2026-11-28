@@ -17,7 +17,8 @@ overlapping windows move together)."""
 import argparse, json, os
 import numpy as np
 
-N_TRAIN, T, B, ACC = 2_700_000_000, 1024, 32, 16
+T, B, ACC = 1024, 32, 16
+N_TRAIN_DEFAULT = 2_700_000_000          # train.bin of the submitted runs; newer score files record n_train
 BLOCK = 1 << 16
 
 ap = argparse.ArgumentParser()
@@ -36,7 +37,7 @@ def load(d):
     noffs = z["val_offs"] if nkey == "nonmember_nll" else z["unseen_offs"]
     return dict(keys=z["keys"], offs=z["member_offs"].astype(np.int64), m=z["member_nll"].astype(np.float64),
                 n=z[nkey].astype(np.float64), noffs=noffs.astype(np.int64), S=int(z["steps_total"]),
-                seed=int(z["seed"]))
+                seed=int(z["seed"]), n_train=int(z["n_train"]) if "n_train" in z.files else N_TRAIN_DEFAULT)
 
 
 A, Bz = load(args.a), load(args.b)
@@ -131,7 +132,7 @@ def exposure(run):
     the step at which its median token was last trained on (all windows of steps < checkpoint)."""
     S, seed = run["S"], run["seed"]
     st = np.repeat(np.arange(S, dtype=np.int32), ACC * B)
-    allo = np.concatenate([np.random.default_rng([seed, s, m]).integers(0, N_TRAIN - T - 1, B)
+    allo = np.concatenate([np.random.default_rng([seed, s, m]).integers(0, run["n_train"] - T - 1, B)
                            for s in range(S) for m in range(ACC)])
     order = np.argsort(allo, kind="stable"); allo, st = allo[order], st[order]
     o, s0 = run["offs"], run["keys"][:, 0].astype(np.int32)

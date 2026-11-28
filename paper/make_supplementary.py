@@ -48,12 +48,15 @@ def copy_run(src, dst, name, natural=True):
         return
     for f in sorted(glob.glob(f"{src}/natural_big.npz") + glob.glob(f"{src}/nat_*.npz")):
         z = np.load(f)
+        # offsets fit in uint32 only for a training file shorter than 2^32 tokens (the longer-file runs need uint64)
+        off_t = np.uint32 if max(int(z["member_offs"].max()), int(z["unseen_offs"].max() if len(z["unseen_offs"]) else 0)) < 2**32 else np.uint64
         np.savez_compressed(os.path.join(dst, os.path.basename(f)),
-                            keys=z["keys"].astype(np.int32), member_offs=z["member_offs"].astype(np.uint32),
+                            keys=z["keys"].astype(np.int32), member_offs=z["member_offs"].astype(off_t),
                             member_nll=z["member_nll"].astype(np.float32),
                             nonmember_nll=z["nonmember_nll"].astype(np.float32), val_offs=z["val_offs"].astype(np.uint32),
-                            unseen_nll=z["unseen_nll"].astype(np.float32), unseen_offs=z["unseen_offs"].astype(np.uint32),
-                            cover_steps=z["cover_steps"], steps_total=z["steps_total"], seed=z["seed"])
+                            unseen_nll=z["unseen_nll"].astype(np.float32), unseen_offs=z["unseen_offs"].astype(off_t),
+                            cover_steps=z["cover_steps"], steps_total=z["steps_total"], seed=z["seed"],
+                            **({"n_train": z["n_train"]} if "n_train" in z.files else {}))
 
 
 # ------------------------------------------------------------------ code
