@@ -1,0 +1,6 @@
+adamw: update of blocks.0.qkv: eff. rank 185/1024, stable rank 14.4, RMS 0.156; specific/shared ratio by band (top 1% ... bottom 25%): 1.4 1.4 1.2 1.1 1.2 1.3 1.6
+muon: update of blocks.0.qkv: eff. rank 745/1024, stable rank 416.7, RMS 0.154; specific/shared ratio by band (top 1% ... bottom 25%): 0.95 1.3 1.1 1 1 1 1.1
+muon_exact: update of blocks.0.qkv: eff. rank 1024/1024, stable rank 1023.8, RMS 0.2; specific/shared ratio by band (top 1% ... bottom 25%): 0.9 1.3 1.1 1 1 0.98 1.1
+p0.5: update of blocks.0.qkv: eff. rank 510/1024, stable rank 36.6, RMS 0.2; specific/shared ratio by band (top 1% ... bottom 25%): 1.3 1.2 1.1 0.98 0.96 1.1 1.4
+p0.25: update of blocks.0.qkv: eff. rank 823/1024, stable rank 103.5, RMS 0.2; specific/shared ratio by band (top 1% ... bottom 25%): 1.4 1.3 1.2 1.1 1.1 1.2 1.3
+wrote /blue/gaitor_club/guptaishaan/muonmem/runs/probe_spectra.json
