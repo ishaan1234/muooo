@@ -2,7 +2,7 @@
 
 Orthogonalized updates increase memorization in language-model pretraining. Controlled pretraining of GPT-style models (70M–1.6B parameters, FineWeb-Edu, a fixed 2.6B-token budget at 162M–1.6B) with AdamW and Muon on byte-identical batches, measuring prompted extraction of planted passages, secret recovery, and membership on the ordinary training corpus.
 
-**Paper:** [`paper/main.pdf`](paper/main.pdf) (TMLR format; ICML format in [`paper/icml/`](paper/icml/main.pdf), built from the same source). **All numbers:** [`docs/RESULTS.md`](docs/RESULTS.md).
+**Research report (full project record, including mistakes and fixes):** [`docs/REPORT.pdf`](docs/REPORT.pdf) ([Markdown](docs/REPORT.md)). **Paper:** [`paper/main.pdf`](paper/main.pdf) (TMLR format; ICML format in [`paper/icml/`](paper/icml/main.pdf), built from the same source). **All numbers:** [`docs/RESULTS.md`](docs/RESULTS.md).
 
 ## Findings
 - **Muon reproduces planted passages from a known prefix at far lower repetition counts.** After equal training, at 1.6B, the 64-token continuation of 53 and 57 of 500 passages inserted 16 times comes back exactly from a 32-token prompt (two seeds); AdamW: none. Half as many insertions under Muon often sufficed to match AdamW (Muon higher in 14 of 24 adjacent grid cells, equal in 6, lower in 4).
