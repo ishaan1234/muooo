@@ -287,7 +287,7 @@ These are listed as they happened. None of them reached a submitted number, exce
 | 23 | Docstrings: `prepare_data.py` listed the files in the wrong order; it and `canaries.py` said held-out text "never" appears in training, and that a canary's context is identical in training and evaluation | Code audit and data audit | Corrected in the repository (the submitted zip has the old text) |
 | 24 | `tests/audit.py` left a 1.7 GB folder behind on every run, which eventually filled the disk | A test crashed on save | The folder is removed on exit |
 | 25 | Canary set contains repeated texts (canaries 1048/1080/1782 and 1889/2472 are identical) | Data audit output | All are among the passages removed in the contamination check; noted for the revision |
-| 26 | The rebuttal runs, the stronger-attack score files and the HiPerGator job logs never reached GitHub: the repository's `.gitignore` excludes every `runs/` folder, and new files there are skipped silently | Building this archive; the snapshot lacked them | Force-added and pushed (all 59 run folders, 24 score files, 31 job logs) |
+| 26 | The rebuttal runs, the stronger-attack score files and the HiPerGator job logs never reached GitHub: the repository's `.gitignore` excludes every `runs/` folder, and new files there are skipped silently | Building this archive; the snapshot lacked them | Force-added and pushed (all 59 run folders, 24 score files, 61 job logs) |
 | 27 | Smaller process slips: `git mv -k` silently skipped files; a script was replaced while a test was using it; a tiny test used too few documents | Checks after each step | Redone correctly; no effect on results |
 
 **Things that looked like bugs but were not.**
