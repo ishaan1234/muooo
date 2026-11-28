@@ -1,0 +1,19 @@
+[Thu Nov 12 11:10:32 AM EST 2026] task 1: adamw_hf840_eqd (7200 steps) on c1004a-s15.ufhpc
+9000 canaries, 255000 insertions -> /blue/gaitor_club/guptaishaan/muonmem/data/canaries_7200_w5000_f0-128.pt
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_eqd/ckpt_7200.pt: 7478 member windows, mean NLL 2.7219; non-members 2.8459; gap +0.1239
+[state saved at step 7165]
+{"step": 7200, "train_loss": 2.857377052307129, "val_loss": 2.8132081031799316, "lr": 5.208333333333334e-07, "tokens": 3774873600, "elapsed": 29656.717541456223}
+[state saved at step 7200]
+ckpt_3600.pt
+ckpt_7200.pt
+DONE
+eval.log
+mem_final.json
+natural.log
+natural.npz
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r3 task 1 adamw_hf840_eqd)
+FINISHED adamw_hf840_eqd

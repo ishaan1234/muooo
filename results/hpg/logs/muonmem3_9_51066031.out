@@ -1,0 +1,18 @@
+[Thu Nov 12 03:51:06 PM EST 2026] task 9: adamw_hf405_seed1 (5000 steps) on c0904a-s15.ufhpc
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_seed1/ckpt_5000.pt: 7184 member windows, mean NLL 2.9005; non-members 2.9852; gap +0.0847
+{"step": 4750, "train_loss": 3.0236551761627197, "val_loss": 2.9768073558807373, "lr": 0.00025100000000000003, "tokens": 2490368000, "elapsed": 9093.161689281464}
+{"step": 5000, "train_loss": 2.8618946075439453, "val_loss": 2.9534122943878174, "lr": 1e-06, "tokens": 2621440000, "elapsed": 9566.543101787567}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+natural.log
+natural.npz
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r3 task 9 adamw_hf405_seed1)
+FINISHED adamw_hf405_seed1

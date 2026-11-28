@@ -1,0 +1,6 @@
+[Fri Nov 13 10:22:19 AM EST 2026] task 2 (attempt 1): adamw_hf1600_seed1 (5000 steps) on c0909a-s15.ufhpc
+[state saved at step 4570]
+[time limit reached at step 4570; rerun with --resume]
+uploaded (final task 2 adamw_hf1600_seed1 (partial))
+Submitted batch job 51244793
+CONTINUES in a new job (training not complete)

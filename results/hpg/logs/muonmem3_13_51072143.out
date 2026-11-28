@@ -1,0 +1,18 @@
+[Thu Nov 12 04:14:58 PM EST 2026] task 13: muon_hf405_attn (5000 steps) on c1009a-s5.ufhpc
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_attn/ckpt_5000.pt: 7165 member windows, mean NLL 2.8709; non-members 2.9622; gap +0.0913
+[state saved at step 4784]
+{"step": 5000, "train_loss": 2.8665928840637207, "val_loss": 2.9295639991760254, "lr": 1e-06, "tokens": 2621440000, "elapsed": 9492.00936627388}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+natural.log
+natural.npz
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r3 task 13 muon_hf405_attn)
+FINISHED muon_hf405_attn

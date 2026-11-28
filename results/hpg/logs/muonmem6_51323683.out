@@ -1,0 +1,6 @@
+[Sat Nov 14 11:43:40 AM EST 2026] adamw_hf1600_eqd, attempt 1 on c0907a-s15.ufhpc: 19.99888888888889 h allocated, training for up to 18.49888888888889 h
+9000 canaries, 255000 insertions -> /blue/gaitor_club/guptaishaan/muonmem/data/canaries_7700_w5000_f0-128.pt
+{"step": 7700, "train_loss": 2.8551437854766846, "val_loss": 2.749467134475708, "lr": 3.246753246753247e-07, "tokens": 4037017600, "elapsed": 64213.66651344299}
+[state saved at step 7700]
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf1600_eqd/ckpt_7700.pt: 57521 member windows, mean NLL 2.6140; non-members 2.7804; gap +0.1664; unseen train windows 16000, NLL 2.7771, gap +0.1631
+ckpt_7700.pt DONE eval.log mem_final.json nat.log natural_big.npz per_canary.npz train.log train_log.json 

@@ -1,0 +1,2 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_eqd/ckpt_7200.pt: train windows 69552, mean NLL 2.7536
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_eqd/ckpt_7200.pt: val windows 15994, mean NLL 2.8467

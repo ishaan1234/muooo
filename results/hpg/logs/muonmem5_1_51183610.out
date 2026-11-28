@@ -1,0 +1,6 @@
+[Fri Nov 13 10:22:19 AM EST 2026] task 1 (attempt 1): muon_hf1600_const (5000 steps) on c0909a-s5.ufhpc
+[state saved at step 4464]
+[time limit reached at step 4464; rerun with --resume]
+uploaded (final task 1 muon_hf1600_const (partial))
+Submitted batch job 51244772
+CONTINUES in a new job (training not complete)

@@ -1,0 +1,7 @@
+[Fri Nov 13 09:08:38 PM EST 2026] task 9 (attempt 1): muon_hf405_p0.25_seed1 (5000 steps) on c1000a-s15.ufhpc
+{"step": 5000, "train_loss": 2.827188491821289, "val_loss": 2.9179255962371826, "lr": 1e-06, "tokens": 2621440000, "elapsed": 15577.359448432922}
+[state saved at step 5000]
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_p0.25_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 2.8504; non-members 2.9495; gap +0.0992; unseen train windows 16000, NLL 2.9462, gap +0.0958
+ckpt_5000.pt DONE eval.log mem_final.json nat_5000.log natural_big.npz per_canary.npz train.log train_log.json 
+uploaded (final task 9 muon_hf405_p0.25_seed1)
+FINISHED muon_hf405_p0.25_seed1

@@ -1,0 +1,12 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf1600_s3600/ckpt_3600.pt: 24761 member windows, mean NLL 2.8344; non-members 2.9671; gap +0.1327; unseen train windows 16000, NLL 2.9616, gap +0.1272
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405/ckpt_5000.pt: 36006 member windows, mean NLL 2.8981; non-members 2.9845; gap +0.0864; unseen train windows 16000, NLL 2.9802, gap +0.0821
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_lr3e-3/ckpt_5000.pt: 36006 member windows, mean NLL 2.9679; non-members 3.0379; gap +0.0700; unseen train windows 16000, NLL 3.0336, gap +0.0657
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 2.8995; non-members 2.9856; gap +0.0861; unseen train windows 16000, NLL 2.9828, gap +0.0833
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_s3900_seed1/ckpt_3900.pt: 27267 member windows, mean NLL 2.8643; non-members 2.9732; gap +0.1089; unseen train windows 16000, NLL 2.9700, gap +0.1057
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf162/ckpt_5000.pt: 36006 member windows, mean NLL 3.0272; non-members 3.0906; gap +0.0634; unseen train windows 16000, NLL 3.0868, gap +0.0595
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_attn/ckpt_5000.pt: 36006 member windows, mean NLL 2.8727; non-members 2.9625; gap +0.0898; unseen train windows 16000, NLL 2.9577, gap +0.0850
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_mlp/ckpt_5000.pt: 36006 member windows, mean NLL 2.8475; non-members 2.9439; gap +0.0964; unseen train windows 16000, NLL 2.9393, gap +0.0919
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_s4000_seed1/ckpt_4000.pt: 28074 member windows, mean NLL 2.8647; non-members 2.9700; gap +0.1053; unseen train windows 16000, NLL 2.9671, gap +0.1024
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf840_s3900_seed1/ckpt_3900.pt: 27267 member windows, mean NLL 2.7481; non-members 2.8945; gap +0.1464; unseen train windows 16000, NLL 2.8908, gap +0.1427
+uploaded (r4 natural eval 2)
+FINISHED round 4 task 2

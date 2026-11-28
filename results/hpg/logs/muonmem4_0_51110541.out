@@ -1,0 +1,11 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf162_s4250/ckpt_4250.pt: 30057 member windows, mean NLL 3.0998; non-members 3.1557; gap +0.0558; unseen train windows 16000, NLL 3.1524, gap +0.0525
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_long/ckpt_15000.pt: 115944 member windows, mean NLL 2.7221; non-members 2.8228; gap +0.1007; unseen train windows 16000, NLL 2.8198, gap +0.0977
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_s4000/ckpt_4000.pt: 27995 member windows, mean NLL 2.9454; non-members 3.0269; gap +0.0815; unseen train windows 16000, NLL 3.0230, gap +0.0776
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_eqd/ckpt_7200.pt: 53553 member windows, mean NLL 2.7274; non-members 2.8465; gap +0.1191; unseen train windows 16000, NLL 2.8406, gap +0.1132
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf1600/ckpt_5000.pt: 36006 member windows, mean NLL 2.6010; non-members 2.8048; gap +0.2038; unseen train windows 16000, NLL 2.7989, gap +0.1979
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf162_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 3.0264; non-members 3.0895; gap +0.0631; unseen train windows 16000, NLL 3.0876, gap +0.0612
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_lr2e-3/ckpt_5000.pt: 36006 member windows, mean NLL 2.8250; non-members 2.9240; gap +0.0990; unseen train windows 16000, NLL 2.9192, gap +0.0943
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_p0.5/ckpt_5000.pt: 36006 member windows, mean NLL 2.8773; non-members 2.9696; gap +0.0923; unseen train windows 16000, NLL 2.9649, gap +0.0875
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf840/ckpt_5000.pt: 36006 member windows, mean NLL 2.7038; non-members 2.8518; gap +0.1480; unseen train windows 16000, NLL 2.8463, gap +0.1425
+uploaded (r4 natural eval 0)
+FINISHED round 4 task 0

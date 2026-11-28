@@ -1,0 +1,12 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf1600/ckpt_5000.pt: 36006 member windows, mean NLL 2.7362; non-members 2.8783; gap +0.1421; unseen train windows 16000, NLL 2.8724, gap +0.1362
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf162_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 3.0681; non-members 3.1257; gap +0.0576; unseen train windows 16000, NLL 3.1232, gap +0.0550
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_lr2e-3/ckpt_5000.pt: 36006 member windows, mean NLL 2.9248; non-members 3.0029; gap +0.0781; unseen train windows 16000, NLL 2.9980, gap +0.0732
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_s4000_seed1/ckpt_4000.pt: 28074 member windows, mean NLL 2.9464; non-members 3.0315; gap +0.0851; unseen train windows 16000, NLL 3.0289, gap +0.0825
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_s3900/ckpt_3900.pt: 27178 member windows, mean NLL 2.8765; non-members 2.9825; gap +0.1059; unseen train windows 16000, NLL 2.9777, gap +0.1012
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf1600_s3600/ckpt_3600.pt: 24761 member windows, mean NLL 2.6729; non-members 2.8667; gap +0.1938; unseen train windows 16000, NLL 2.8608, gap +0.1879
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405/ckpt_5000.pt: 36006 member windows, mean NLL 2.8271; non-members 2.9314; gap +0.1043; unseen train windows 16000, NLL 2.9266, gap +0.0995
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_lr5e-4/ckpt_5000.pt: 36006 member windows, mean NLL 2.8614; non-members 2.9640; gap +0.1026; unseen train windows 16000, NLL 2.9589, gap +0.0976
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_s4000/ckpt_4000.pt: 27995 member windows, mean NLL 2.8682; non-members 2.9703; gap +0.1021; unseen train windows 16000, NLL 2.9659, gap +0.0977
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf840_s3900/ckpt_3900.pt: 27178 member windows, mean NLL 2.7518; non-members 2.8972; gap +0.1454; unseen train windows 16000, NLL 2.8914, gap +0.1396
+uploaded (r4 natural eval 1)
+FINISHED round 4 task 1

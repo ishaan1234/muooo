@@ -1,0 +1,15 @@
+[Fri Nov 13 07:48:05 PM EST 2026] task 6 (attempt 1): adamw_hf405_const (6500 steps) on c0900a-s5.ufhpc
+{"step": 6500, "train_loss": 2.9016857147216797, "val_loss": 3.0063319206237793, "lr": 0.001, "tokens": 3407872000, "elapsed": 12340.322337150574}
+[state saved at step 6500]
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_2500.pt: 36951 member windows, mean NLL 3.1540; non-members 3.2293; gap +0.0753; unseen train windows 16000, NLL 3.2263, gap +0.0723
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_3000.pt: 44295 member windows, mean NLL 3.1191; non-members 3.1891; gap +0.0700; unseen train windows 16000, NLL 3.1854, gap +0.0664
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_3500.pt: 51780 member windows, mean NLL 3.0773; non-members 3.1512; gap +0.0738; unseen train windows 16000, NLL 3.1479, gap +0.0705
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_4000.pt: 59091 member windows, mean NLL 3.0523; non-members 3.1241; gap +0.0717; unseen train windows 16000, NLL 3.1208, gap +0.0685
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_4500.pt: 66484 member windows, mean NLL 3.0311; non-members 3.1028; gap +0.0717; unseen train windows 16000, NLL 3.0989, gap +0.0678
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_5000.pt: 73912 member windows, mean NLL 3.0110; non-members 3.0834; gap +0.0724; unseen train windows 16000, NLL 3.0795, gap +0.0685
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_5500.pt: 81298 member windows, mean NLL 2.9941; non-members 3.0681; gap +0.0740; unseen train windows 16000, NLL 3.0642, gap +0.0700
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_6000.pt: 88591 member windows, mean NLL 2.9810; non-members 3.0537; gap +0.0727; unseen train windows 16000, NLL 3.0495, gap +0.0685
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_const/ckpt_6500.pt: 96004 member windows, mean NLL 2.9712; non-members 3.0427; gap +0.0715; unseen train windows 16000, NLL 3.0383, gap +0.0671
+ckpt_6500.pt DONE eval.log mem_final.json nat_2500.log nat_2500.npz nat_3000.log nat_3000.npz nat_3500.log nat_3500.npz nat_4000.log nat_4000.npz nat_4500.log nat_4500.npz nat_5000.log nat_5000.npz nat_5500.log nat_5500.npz nat_6000.log nat_6000.npz nat_6500.log natural_big.npz per_canary.npz train.log train_log.json 
+uploaded (final task 6 adamw_hf405_const)
+FINISHED adamw_hf405_const

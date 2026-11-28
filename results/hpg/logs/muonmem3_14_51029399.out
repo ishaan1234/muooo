@@ -1,0 +1,18 @@
+[Thu Nov 12 05:27:31 PM EST 2026] task 14: muon_hf405_mlp (5000 steps) on c0906a-s15.ufhpc
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_mlp/ckpt_5000.pt: 7165 member windows, mean NLL 2.8453; non-members 2.9438; gap +0.0985
+[state saved at step 4784]
+{"step": 5000, "train_loss": 2.847738742828369, "val_loss": 2.9185891151428223, "lr": 1e-06, "tokens": 2621440000, "elapsed": 9489.182777881622}
+[state saved at step 5000]
+ckpt_2500.pt
+ckpt_5000.pt
+DONE
+eval.log
+mem_final.json
+natural.log
+natural.npz
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r3 task 14 muon_hf405_mlp)
+FINISHED muon_hf405_mlp

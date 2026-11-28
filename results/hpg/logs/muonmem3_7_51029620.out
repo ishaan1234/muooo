@@ -1,0 +1,18 @@
+[Thu Nov 12 11:12:24 AM EST 2026] task 7: adamw_hf840_s3900_seed1 (3900 steps) on c0903a-s5.ufhpc
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_s3900_seed1/ckpt_3900.pt: 6929 member windows, mean NLL 2.8654; non-members 2.9717; gap +0.1063
+[state saved at step 3771]
+{"step": 3900, "train_loss": 2.9233622550964355, "val_loss": 2.937593460083008, "lr": 9.615384615384615e-07, "tokens": 2044723200, "elapsed": 15935.401998758316}
+[state saved at step 3900]
+ckpt_1950.pt
+ckpt_3900.pt
+DONE
+eval.log
+mem_final.json
+natural.log
+natural.npz
+per_canary.npz
+state.pt
+train.log
+train_log.json
+uploaded (r3 task 7 adamw_hf840_s3900_seed1)
+FINISHED adamw_hf840_s3900_seed1

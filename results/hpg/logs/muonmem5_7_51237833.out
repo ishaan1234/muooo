@@ -1,0 +1,15 @@
+[Fri Nov 13 07:57:42 PM EST 2026] task 7 (attempt 1): muon_hf405_const (6500 steps) on c1100a-s5.ufhpc
+{"step": 6500, "train_loss": 2.837568759918213, "val_loss": 2.9639673233032227, "lr": 0.001, "tokens": 3407872000, "elapsed": 12596.010116577148}
+[state saved at step 6500]
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_2500.pt: 36951 member windows, mean NLL 3.0603; non-members 3.1559; gap +0.0956; unseen train windows 16000, NLL 3.1526, gap +0.0922
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_3000.pt: 44295 member windows, mean NLL 3.0300; non-members 3.1204; gap +0.0905; unseen train windows 16000, NLL 3.1171, gap +0.0871
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_3500.pt: 51780 member windows, mean NLL 2.9991; non-members 3.0904; gap +0.0913; unseen train windows 16000, NLL 3.0872, gap +0.0882
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_4000.pt: 59091 member windows, mean NLL 2.9800; non-members 3.0670; gap +0.0869; unseen train windows 16000, NLL 3.0636, gap +0.0836
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_4500.pt: 66484 member windows, mean NLL 2.9610; non-members 3.0478; gap +0.0868; unseen train windows 16000, NLL 3.0440, gap +0.0830
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_5000.pt: 73912 member windows, mean NLL 2.9451; non-members 3.0315; gap +0.0864; unseen train windows 16000, NLL 3.0278, gap +0.0827
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_5500.pt: 81298 member windows, mean NLL 2.9292; non-members 3.0179; gap +0.0886; unseen train windows 16000, NLL 3.0137, gap +0.0845
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_6000.pt: 88591 member windows, mean NLL 2.9194; non-members 3.0046; gap +0.0852; unseen train windows 16000, NLL 3.0012, gap +0.0817
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_const/ckpt_6500.pt: 96004 member windows, mean NLL 2.9101; non-members 2.9952; gap +0.0851; unseen train windows 16000, NLL 2.9913, gap +0.0812
+ckpt_6500.pt DONE eval.log mem_final.json nat_2500.log nat_2500.npz nat_3000.log nat_3000.npz nat_3500.log nat_3500.npz nat_4000.log nat_4000.npz nat_4500.log nat_4500.npz nat_5000.log nat_5000.npz nat_5500.log nat_5500.npz nat_6000.log nat_6000.npz nat_6500.log natural_big.npz per_canary.npz train.log train_log.json 
+uploaded (final task 7 muon_hf405_const)
+FINISHED muon_hf405_const

@@ -1,0 +1,6 @@
+[Fri Nov 13 10:22:18 AM EST 2026] task 3 (attempt 1): muon_hf1600_seed1 (5000 steps) on c1009a-s25.ufhpc
+[state saved at step 4426]
+[time limit reached at step 4426; rerun with --resume]
+uploaded (final task 3 muon_hf1600_seed1 (partial))
+Submitted batch job 51244789
+CONTINUES in a new job (training not complete)

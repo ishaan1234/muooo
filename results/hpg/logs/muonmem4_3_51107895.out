@@ -1,0 +1,12 @@
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf162/ckpt_5000.pt: 36006 member windows, mean NLL 3.0650; non-members 3.1235; gap +0.0585; unseen train windows 16000, NLL 3.1197, gap +0.0547
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_eqd/ckpt_7000.pt: 52025 member windows, mean NLL 2.8424; non-members 2.9270; gap +0.0846; unseen train windows 16000, NLL 2.9223, gap +0.0800
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf405_lr5e-4/ckpt_5000.pt: 36006 member windows, mean NLL 2.9327; non-members 3.0173; gap +0.0846; unseen train windows 16000, NLL 3.0126, gap +0.0799
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840/ckpt_5000.pt: 36006 member windows, mean NLL 2.7947; non-members 2.9092; gap +0.1145; unseen train windows 16000, NLL 2.9036, gap +0.1089
+/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf840_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 2.7960; non-members 2.9105; gap +0.1145; unseen train windows 16000, NLL 2.9069, gap +0.1108
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf162_s4250/ckpt_4250.pt: 30057 member windows, mean NLL 3.0512; non-members 3.1142; gap +0.0630; unseen train windows 16000, NLL 3.1102, gap +0.0590
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_long/ckpt_15000.pt: 115944 member windows, mean NLL 2.6763; non-members 2.7878; gap +0.1116; unseen train windows 16000, NLL 2.7849, gap +0.1086
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_p0.25/ckpt_5000.pt: 36006 member windows, mean NLL 2.8502; non-members 2.9488; gap +0.0986; unseen train windows 16000, NLL 2.9443, gap +0.0940
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf405_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 2.8267; non-members 2.9314; gap +0.1047; unseen train windows 16000, NLL 2.9278, gap +0.1011
+/blue/gaitor_club/guptaishaan/muonmem/runs/muon_hf840_seed1/ckpt_5000.pt: 35998 member windows, mean NLL 2.7006; non-members 2.8495; gap +0.1490; unseen train windows 16000, NLL 2.8455, gap +0.1449
+uploaded (r4 natural eval 3)
+FINISHED round 4 task 3
