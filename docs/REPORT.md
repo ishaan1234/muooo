@@ -16,7 +16,7 @@ fontsize: 10pt
 
 At the *same quality* (held-out loss) the answer is narrower. The excess is consistent only for recently trained text (1.12–1.33×); older text is mixed. For heavily repeated passages at 1.6B the ranking can even reverse.
 
-Making updates progressively flatter raises memorization step by step. The paper's proposed explanation for *why* is not supported by the first direct measurement.
+Making updates progressively flatter raises memorization step by step, and a direct measurement supports the proposed reason: most of a sequence's own gradient signal lies in directions where the shared gradient is small, the directions Muon moves as much as the top ones.
 
 **Status.**
 
@@ -69,7 +69,7 @@ The Parareal code and results are kept in `parareal/` but are not part of the pa
 | Hypothesis | Verdict |
 |---|---|
 | H1: at matched tokens *and* matched loss, Muon memorizes rarely seen sequences more | **Matched tokens: yes**, strongly, for repeated text and for ordinary training text. **Matched loss: partly.** The excess holds for recently trained text; older text is mixed; the extraction lead shrinks or reverses for heavily repeated text at 1.6B. Text seen once or twice: no reliable difference at small scale. |
-| H2: spectral flattening causes it (dose–response over U Σᵖ Vᵀ); MLP and value/output weights carry it | **Dose–response: yes**, replicated. **Location:** both attention and MLP matter and they combine super-additively, so the MLP guess was wrong. The proposed reason (passage-specific gradient signal sits in small singular directions) is **not supported** by the first probe. |
+| H2: spectral flattening causes it (dose–response over U Σᵖ Vᵀ); MLP and value/output weights carry it | **Dose–response: yes**, replicated. **Location:** both attention and MLP matter and they combine super-additively, so the MLP guess was wrong. The proposed reason (passage-specific gradient signal sits in small singular directions) is **supported** by the full measurement: 71–77% of a sequence's own signal lies outside the top 10% of directions, which hold 91–98% of the shared gradient. |
 | H3: the gap persists or grows with scale | **Yes** across 162M → 1.6B at a fixed 2.6B-token budget, but size and tokens-per-parameter change together. |
 | H4: an intermediate p keeps Muon's efficiency at AdamW-level leakage | **No.** p = ½ keeps about 28% of Muon's loss improvement for about a third of its excess gap, and still extracts 76% of passages inserted 128 times. |
 
@@ -234,10 +234,10 @@ We expected to lose GPU access before the rebuttal, so we predicted the likely r
   - exact Muon 1.00 (ρ 1.21).
 
   The partially flattened updates are *larger* than Muon's, so update size is not the explanation.
-- **Where a sequence's own gradient signal sits:** not concentrated in the small singular directions. Relative to the shared signal it is weaker there, not stronger (ratio about 1.0 at the top, 0.65–0.8 in the lower half). This contradicts the premise of the paper's Figure 2. The measure counted only part of the gradient; the follow-up job measures the full subspace energy.
+- **Where a sequence's own gradient signal sits:** mostly outside the top singular directions of the batch gradient. The top 10% of directions hold 91% (AdamW) and 98% (Muon) of the shared gradient but only 29% and 23% of a sequence's own signal (a random matrix would have 7%). This supports the premise of Figure 2. A first, narrower probe had suggested the opposite (Section 11, item 22).
 - **Stronger attacks:**
   - **Min-K%++ (no reference model)** shows Muon ahead at every size and seed, including at 1% false-positive rate: on recent 1.6B text it catches 12.5% of AdamW's members against 23.1% of Muon's. The lead holds against the lengthened AdamW models.
-  - **The reference-model attack** is far stronger (AUROC about 0.9) but is not interpretable yet (Section 11, item 19).
+  - **The reference-model attack** is far stronger (AUROC about 0.9). With references trained by each optimizer, Muon's AUROC is higher at every size under every reference choice (1.6B: 0.902 → 0.927), but the share caught at 1% false-positive rate depends on the reference and is level or favours AdamW at 840M and 1.6B. There is no Muon advantage at low false-positive rates for this attack.
 - **Lion:** inconclusive and not to be cited (Section 11).
 
 # 10. What we believe now
@@ -252,9 +252,9 @@ We expected to lose GPU access before the rebuttal, so we predicted the likely r
 
 **Open.**
 
-- **Why flatness increases memorization.** The step-by-step effect is solid, but the proposed explanation is not supported.
+- **Why flatness increases memorization, fully.** The step-by-step effect is solid and the premise of the proposed explanation is now measured, but the link from that premise to memorization is not shown directly.
 - **Whether the size trend continues** beyond 1.6B and at more tokens per parameter.
-- **Whether calibrated attacks** with matched references favour Muon at low false-positive rates (the follow-up job will answer this).
+- **Size versus training length, and tuned learning rates at every size.** Running now (`hpg_scale2.sbatch`): every size at 5 tokens per parameter, 405M for 15,000 steps without repeating data, and learning-rate sweeps at 162M, 840M and 1.6B.
 
 # 11. Mistakes and how we fixed them
 
@@ -283,7 +283,7 @@ These are listed as they happened. None of them reached a submitted number, exce
 | 19 | Reference-model attack used only an AdamW reference | Results swung with how similar each target was to the reference | Muon reference added in `hpg_rebuttal2.sbatch`; attack not cited until both exist |
 | 20 | Lion learning rates poorly chosen: the higher one diverged, the lower one under-trained | Training curves | Marked inconclusive; not cited |
 | 21 | `analyze_calibrated.py` could not save paired results (numpy bool in JSON) | 10 of 18 files failed to load | Fixed and rerun |
-| 22 | First probe of gradient locality counted only part of each sequence's gradient | Code review of the probe | Full-subspace measure added; runs in the follow-up job |
+| 22 | The first probe of gradient locality counted only the components of each sequence's gradient along matched singular-direction pairs, which miss most of the energy, and I concluded from it that the paper's hypothesis was not supported; I said so in the rebuttal notes, in this report and to the user | The full-subspace probe of the follow-up job | The full measure supports the hypothesis; the notes and this report are corrected |
 | 23 | Docstrings: `prepare_data.py` listed the files in the wrong order; it and `canaries.py` said held-out text "never" appears in training, and that a canary's context is identical in training and evaluation | Code audit and data audit | Corrected in the repository (the submitted zip has the old text) |
 | 24 | `tests/audit.py` left a 1.7 GB folder behind on every run, which eventually filled the disk | A test crashed on save | The folder is removed on exit |
 | 25 | Canary set contains repeated texts (canaries 1048/1080/1782 and 1889/2472 are identical) | Data audit output | All are among the passages removed in the contamination check; noted for the revision |

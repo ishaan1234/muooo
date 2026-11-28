@@ -1,0 +1,198 @@
+{
+ "args": {
+  "data": "/blue/gaitor_club/guptaishaan/muonmem/data",
+  "canaries": "/blue/gaitor_club/guptaishaan/muonmem/data/canaries_5000_f0-128.pt",
+  "out": "/blue/gaitor_club/guptaishaan/muonmem/runs/adamw_hf1600_lr2.5e-4",
+  "opt": "adamw",
+  "lr": 0.00025,
+  "wd": 0.1,
+  "spectral_p": 0.0,
+  "spectral_gram": false,
+  "muon_on": "all",
+  "spectral_exact": false,
+  "hidden_lr_mult": 1.0,
+  "train_tokens": 0,
+  "exclude": "",
+  "steps": 5000,
+  "batch": 32,
+  "chunk": 8,
+  "accum": 16,
+  "seq": 1024,
+  "n_layer": 48,
+  "n_head": 25,
+  "d_model": 1600,
+  "warmup_frac": 0.02,
+  "decay_frac": 0.2,
+  "eval_every": 250,
+  "ckpt_fracs": "1.0",
+  "ckpt_steps": "",
+  "seed": 0,
+  "compile": true,
+  "resume": true,
+  "resume_dir": "",
+  "save_every_min": 10.0,
+  "time_limit_h": 18.398888888888887
+ },
+ "log": [
+  {
+   "step": 250,
+   "train_loss": 5.1124162673950195,
+   "val_loss": 5.181968688964844,
+   "lr": 0.00025,
+   "tokens": 131072000,
+   "elapsed": 2191.76984667778
+  },
+  {
+   "step": 500,
+   "train_loss": 4.2295002937316895,
+   "val_loss": 4.310928821563721,
+   "lr": 0.00025,
+   "tokens": 262144000,
+   "elapsed": 4291.46205997467
+  },
+  {
+   "step": 750,
+   "train_loss": 3.9763784408569336,
+   "val_loss": 3.8212475776672363,
+   "lr": 0.00025,
+   "tokens": 393216000,
+   "elapsed": 6406.511581420898
+  },
+  {
+   "step": 1000,
+   "train_loss": 3.8063719272613525,
+   "val_loss": 3.588026285171509,
+   "lr": 0.00025,
+   "tokens": 524288000,
+   "elapsed": 8510.186396121979
+  },
+  {
+   "step": 1250,
+   "train_loss": 3.387388229370117,
+   "val_loss": 3.4419074058532715,
+   "lr": 0.00025,
+   "tokens": 655360000,
+   "elapsed": 10613.962713003159
+  },
+  {
+   "step": 1500,
+   "train_loss": 3.482248544692993,
+   "val_loss": 3.3514013290405273,
+   "lr": 0.00025,
+   "tokens": 786432000,
+   "elapsed": 12747.035112142563
+  },
+  {
+   "step": 1750,
+   "train_loss": 3.325366973876953,
+   "val_loss": 3.284447193145752,
+   "lr": 0.00025,
+   "tokens": 917504000,
+   "elapsed": 14852.070456027985
+  },
+  {
+   "step": 2000,
+   "train_loss": 3.3918566703796387,
+   "val_loss": 3.2221879959106445,
+   "lr": 0.00025,
+   "tokens": 1048576000,
+   "elapsed": 16951.734342813492
+  },
+  {
+   "step": 2250,
+   "train_loss": 3.1769728660583496,
+   "val_loss": 3.184297800064087,
+   "lr": 0.00025,
+   "tokens": 1179648000,
+   "elapsed": 19076.137219667435
+  },
+  {
+   "step": 2500,
+   "train_loss": 3.345907688140869,
+   "val_loss": 3.153982162475586,
+   "lr": 0.00025,
+   "tokens": 1310720000,
+   "elapsed": 21169.171537399292
+  },
+  {
+   "step": 2750,
+   "train_loss": 2.938948154449463,
+   "val_loss": 3.120520830154419,
+   "lr": 0.00025,
+   "tokens": 1441792000,
+   "elapsed": 23261.183936357498
+  },
+  {
+   "step": 3000,
+   "train_loss": 2.9738831520080566,
+   "val_loss": 3.113729476928711,
+   "lr": 0.00025,
+   "tokens": 1572864000,
+   "elapsed": 25389.10815358162
+  },
+  {
+   "step": 3250,
+   "train_loss": 3.1254868507385254,
+   "val_loss": 3.066890001296997,
+   "lr": 0.00025,
+   "tokens": 1703936000,
+   "elapsed": 27494.86221575737
+  },
+  {
+   "step": 3500,
+   "train_loss": 2.809342861175537,
+   "val_loss": 3.0449490547180176,
+   "lr": 0.00025,
+   "tokens": 1835008000,
+   "elapsed": 29592.021128177643
+  },
+  {
+   "step": 3750,
+   "train_loss": 2.96986722946167,
+   "val_loss": 3.0311830043792725,
+   "lr": 0.00025,
+   "tokens": 1966080000,
+   "elapsed": 31715.34035563469
+  },
+  {
+   "step": 4000,
+   "train_loss": 2.9508981704711914,
+   "val_loss": 3.0058884620666504,
+   "lr": 0.00025,
+   "tokens": 2097152000,
+   "elapsed": 33787.15522456169
+  },
+  {
+   "step": 4250,
+   "train_loss": 2.9125871658325195,
+   "val_loss": 2.973905324935913,
+   "lr": 0.00018775,
+   "tokens": 2228224000,
+   "elapsed": 35862.14366054535
+  },
+  {
+   "step": 4500,
+   "train_loss": 2.722212314605713,
+   "val_loss": 2.933509111404419,
+   "lr": 0.00012525,
+   "tokens": 2359296000,
+   "elapsed": 37986.81971406937
+  },
+  {
+   "step": 4750,
+   "train_loss": 2.889479160308838,
+   "val_loss": 2.903179168701172,
+   "lr": 6.275000000000001e-05,
+   "tokens": 2490368000,
+   "elapsed": 40080.739048957825
+  },
+  {
+   "step": 5000,
+   "train_loss": 2.7156949043273926,
+   "val_loss": 2.8850173950195312,
+   "lr": 2.5e-07,
+   "tokens": 2621440000,
+   "elapsed": 42182.827480793
+  }
+ ]
+}
